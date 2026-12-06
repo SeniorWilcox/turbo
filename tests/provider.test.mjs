@@ -39,13 +39,14 @@ function loadProviderHelpersFromHtml() {
     "validateProfileName",
     "validateProfileLogo",
     "canDeleteListing",
+    "duplicateMessageFor",
   ]) {
     assert.equal(typeof sandbox[fnName], "function", `Expected ${fnName} to be defined`);
   }
   return sandbox;
 }
 
-const { canDeleteListing } = loadProviderHelpersFromHtml();
+const { canDeleteListing, duplicateMessageFor } = loadProviderHelpersFromHtml();
 
 test("canDeleteListing for provider allows approved, rejected, and withdrawn (never pending)", () => {
   assert.equal(canDeleteListing("approved", "provider"), true);
@@ -61,4 +62,18 @@ test("canDeleteListing for owner allows approved and rejected only", () => {
   assert.equal(canDeleteListing("pending", "owner"), false);
   assert.equal(canDeleteListing("withdrawn", "owner"), false);
   assert.equal(canDeleteListing("unknown", "owner"), false);
+});
+
+test("duplicateMessageFor returns withdrawn/rejected message for those statuses and generic message otherwise", () => {
+  const withdrawnOrRejectedMsg =
+    "This channel was withdrawn or rejected. Open it with Edit and save to send it for review again.";
+  const genericMsg =
+    "You already have a listing for this channel. Open it with Edit to resubmit it for review.";
+
+  assert.equal(duplicateMessageFor("withdrawn"), withdrawnOrRejectedMsg);
+  assert.equal(duplicateMessageFor("rejected"), withdrawnOrRejectedMsg);
+  assert.equal(duplicateMessageFor("pending"), genericMsg);
+  assert.equal(duplicateMessageFor("approved"), genericMsg);
+  assert.equal(duplicateMessageFor(""), genericMsg);
+  assert.equal(duplicateMessageFor(undefined), genericMsg);
 });
