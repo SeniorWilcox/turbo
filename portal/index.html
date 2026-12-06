@@ -1,0 +1,2079 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'sha256-rTeJ5xAnAgjG4RdHMl+/hbXqyQJ1IeOsiK7nznD8r4Y='; style-src 'sha256-YUFsOgC1LRH0K026CcDN1Qe5O2nMLrykpBsAL1gZ/B0='; connect-src https://jhjtkwtpvdeoufqwzylf.supabase.co; img-src data: 'self'; base-uri 'none'; form-action 'none';"
+  />
+  <title>TURBO Provider Panel</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0d0d10;
+      --surface-elevated: #141419;
+      --text: #ffffff;
+      --muted: #b8b8c2;
+      --border: #2c2c38;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --accent-soft: rgba(139, 92, 246, 0.16);
+      --danger: #f87171;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --radius: 8px;
+      --font-size-base: 18px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--font-size-base);
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      font-size: 1rem;
+      line-height: 1.5;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 4rem;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+    }
+
+    .badge-accent {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #ddd6fe;
+    }
+
+    .header-actions,
+    .session-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-logo-img,
+    .header-logo-fallback {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      flex: 0 0 40px;
+    }
+
+    .header-logo-img {
+      object-fit: cover;
+      background: var(--surface-elevated);
+    }
+
+    .header-logo-fallback {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-soft);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .provider-meta {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      padding: 0.55rem 1rem;
+      font-weight: 600;
+      background: var(--accent);
+      color: #ffffff;
+      min-height: 44px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--surface-elevated);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    button.secondary:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    button.danger {
+      background: transparent;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: rgba(248, 113, 113, 0.14);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2,
+    .card h3 {
+      margin-top: 0;
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="file"],
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.6rem 0.75rem;
+      color: var(--text);
+    }
+
+    input[type="file"] {
+      padding: 0.45rem;
+    }
+
+    textarea {
+      min-height: 260px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .hint {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    .live-region {
+      min-height: 1.5rem;
+      margin: 0.75rem 0 1rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      font-size: 0.95rem;
+      white-space: pre-line;
+    }
+
+    .live-region:empty {
+      display: none;
+    }
+
+    .live-error {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .live-info {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #ede9fe;
+    }
+
+    .live-ok {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: var(--ok);
+      color: #a7f3d0;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .listings-table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: 0.7rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.875rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+
+    .status-pending {
+      color: var(--warn);
+      border-color: var(--warn);
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    .status-approved {
+      color: var(--ok);
+      border-color: var(--ok);
+      background: rgba(52, 211, 153, 0.1);
+    }
+
+    .status-rejected {
+      color: var(--danger);
+      border-color: var(--danger);
+      background: rgba(248, 113, 113, 0.12);
+    }
+
+    .status-withdrawn {
+      color: var(--muted);
+      border-color: var(--border);
+      background: var(--surface-elevated);
+    }
+
+    .review-note {
+      margin-top: 0.35rem;
+      font-size: 0.875rem;
+      color: #fca5a5;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .row-actions button {
+      min-height: 36px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.875rem;
+    }
+
+    .confirm-box {
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px solid var(--danger);
+      border-radius: var(--radius);
+      background: rgba(248, 113, 113, 0.08);
+    }
+
+    .profile-current {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .profile-avatar-img,
+    .profile-avatar-fallback {
+      width: 96px;
+      height: 96px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      flex: 0 0 96px;
+    }
+
+    .profile-avatar-img {
+      object-fit: cover;
+      background: var(--surface-elevated);
+    }
+
+    .profile-avatar-fallback {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-soft);
+      color: #ffffff;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .profile-preview-wrap {
+      margin-top: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .profile-preview-wrap[hidden] {
+      display: none;
+    }
+
+    .changes-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .change-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+      background: var(--surface-elevated);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .change-item-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+
+    .change-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      object-fit: cover;
+      background: var(--bg);
+      flex: 0 0 56px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar" role="banner">
+      <div class="header-brand-group">
+        <img id="headerLogoImg" class="header-logo-img hidden" alt="" />
+        <div id="headerLogoFallback" class="header-logo-fallback hidden" aria-hidden="true"></div>
+        <div class="brand">
+          <h1 class="brand-title" id="appTitle"></h1>
+          <span class="badge badge-accent" id="panelBadge"></span>
+        </div>
+      </div>
+      <div id="sessionBar" class="session-bar hidden">
+        <span id="providerBadge" class="provider-meta"></span>
+        <button type="button" id="headerProfileBtn" class="secondary"></button>
+        <button type="button" id="headerListingsBtn" class="secondary hidden"></button>
+        <button type="button" id="logoutBtn" class="secondary"></button>
+      </div>
+    </header>
+
+    <div id="globalStatus" class="live-region" role="status" aria-live="polite"></div>
+
+    <main id="mainContent" role="main">
+      <!-- Login View -->
+      <section id="loginSection" class="card" aria-labelledby="loginHeading">
+        <h2 id="loginHeading"></h2>
+        <p id="loginSubtitle" class="hint"></p>
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="providerIdInput" id="providerIdLabel"></label>
+            <input
+              id="providerIdInput"
+              name="providerId"
+              type="text"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="accessKeyInput" id="accessKeyLabel"></label>
+            <input
+              id="accessKeyInput"
+              name="accessKey"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <button type="submit" id="loginSubmitBtn"></button>
+        </form>
+        <div id="loginFeedback" class="live-region" role="alert" aria-live="assertive"></div>
+      </section>
+
+      <!-- Listings View -->
+      <section id="dashboardSection" class="hidden" aria-labelledby="dashboardHeading">
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h2 id="dashboardHeading"></h2>
+              <p id="dashboardSubtitle" class="hint"></p>
+            </div>
+            <div class="row-actions">
+              <button type="button" id="openProfileFromDashBtn" class="secondary"></button>
+              <button type="button" id="refreshBtn" class="secondary"></button>
+              <button type="button" id="newListingBtn"></button>
+            </div>
+          </div>
+
+          <div id="dashboardFeedback" class="live-region" role="status" aria-live="polite"></div>
+
+          <div id="withdrawConfirmBox" class="confirm-box hidden" role="region" aria-labelledby="withdrawConfirmTitle">
+            <h3 id="withdrawConfirmTitle"></h3>
+            <p id="withdrawConfirmText"></p>
+            <div class="row-actions">
+              <button type="button" id="confirmWithdrawBtn" class="danger"></button>
+              <button type="button" id="cancelWithdrawBtn" class="secondary"></button>
+            </div>
+          </div>
+
+          <div class="listings-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col" id="colChannelName"></th>
+                  <th scope="col" id="colChannelKey"></th>
+                  <th scope="col" id="colStatus"></th>
+                  <th scope="col" id="colUpdated"></th>
+                  <th scope="col" id="colActions"></th>
+                </tr>
+              </thead>
+              <tbody id="listingsBody"></tbody>
+            </table>
+          </div>
+          <p id="emptyListingsMsg" class="hint hidden"></p>
+        </div>
+
+        <!-- Create / Edit Editor -->
+        <section id="editorCard" class="card hidden" aria-labelledby="editorHeading">
+          <div class="toolbar">
+            <h2 id="editorHeading"></h2>
+            <button type="button" id="closeEditorBtn" class="secondary"></button>
+          </div>
+
+          <form id="listingForm" novalidate>
+            <div class="field">
+              <label for="turbotvFileInput" id="fileInputLabel"></label>
+              <input
+                id="turbotvFileInput"
+                type="file"
+                accept=".turbotv,application/json,text/plain"
+              />
+              <p id="fileInputHint" class="hint"></p>
+            </div>
+
+            <div class="field">
+              <label for="manifestTextarea" id="textareaLabel"></label>
+              <textarea id="manifestTextarea" spellcheck="false"></textarea>
+            </div>
+
+            <div id="editorFeedback" class="live-region" role="alert" aria-live="assertive"></div>
+
+            <div class="row-actions">
+              <button type="button" id="validateOnlyBtn" class="secondary"></button>
+              <button type="submit" id="saveListingBtn"></button>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <!-- Profile View -->
+      <section id="profileSection" class="hidden" aria-labelledby="profileHeading">
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h2 id="profileHeading"></h2>
+              <p id="profileSubtitle" class="hint"></p>
+            </div>
+            <div class="row-actions">
+              <button type="button" id="backToListingsBtn" class="secondary"></button>
+              <button type="button" id="refreshProfileBtn" class="secondary"></button>
+            </div>
+          </div>
+
+          <div id="profileFeedback" class="live-region" role="status" aria-live="polite"></div>
+
+          <div class="profile-current">
+            <img id="currentProfileLogoImg" class="profile-avatar-img hidden" alt="" />
+            <div id="currentProfileLogoFallback" class="profile-avatar-fallback" aria-hidden="true"></div>
+            <div>
+              <h3 id="currentProfileName"></h3>
+              <p id="currentProfileMeta" class="hint"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 id="editProfileHeading"></h3>
+          <p id="editProfileHint" class="hint"></p>
+
+          <form id="profileEditForm" novalidate>
+            <div class="field">
+              <label for="profileDisplayNameInput" id="profileDisplayNameLabel"></label>
+              <input
+                id="profileDisplayNameInput"
+                name="displayName"
+                type="text"
+                maxlength="200"
+              />
+              <p id="profileDisplayNameHint" class="hint"></p>
+            </div>
+
+            <div class="field">
+              <label for="profileLogoInput" id="profileLogoLabel"></label>
+              <input
+                id="profileLogoInput"
+                name="logoFile"
+                type="file"
+                accept="image/png,image/webp,image/jpeg"
+              />
+              <p id="profileLogoHint" class="hint"></p>
+
+              <div id="profileLogoPreviewWrap" class="profile-preview-wrap" hidden>
+                <img id="profileLogoPreviewImg" class="profile-avatar-img" alt="" />
+                <div>
+                  <strong id="profileLogoPreviewTitle"></strong>
+                  <p id="profileLogoPreviewMeta" class="hint"></p>
+                  <button type="button" id="clearProfileLogoBtn" class="secondary"></button>
+                </div>
+              </div>
+            </div>
+
+            <div id="profileFormFeedback" class="live-region" role="alert" aria-live="assertive"></div>
+
+            <button type="submit" id="submitProfileChangeBtn"></button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 id="pendingChangesHeading"></h3>
+          <p id="pendingChangesSubtitle" class="hint"></p>
+          <ul id="profileChangesList" class="changes-list"></ul>
+          <p id="noProfileChangesMsg" class="hint hidden"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://jhjtkwtpvdeoufqwzylf.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_PUK8ZWoG9mnokreYz07ezg_cJt_ueAo";
+    const AUTH_EMAIL_DOMAIN = "@providers.example.com";
+    const MAX_TURBOTV_BYTES = 65536;
+    const MAX_PROFILE_LOGO_CHARS = 90000;
+    const PROFILE_LOGO_DATA_URI_RE = /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/;
+    const ALLOWED_CATEGORIES = new Set([
+      "news",
+      "sports",
+      "movies",
+      "series",
+      "music",
+      "kids",
+      "documentary",
+      "culture",
+      "education",
+      "general",
+      "other"
+    ]);
+
+    const STRINGS = {
+      appTitle: "TURBO Provider Panel",
+      panelBadge: "Providers",
+      profileNavBtn: "Profile",
+      listingsNavBtn: "Listings",
+      backToListingsBtn: "Back to Listings",
+      logoutBtn: "Sign Out",
+      loginHeading: "Provider Sign In",
+      loginSubtitle: "Sign in with your Provider ID and access key.",
+      providerIdLabel: "Provider ID",
+      accessKeyLabel: "Access Key",
+      loginSubmitBtn: "Sign In",
+      missingCredentials: "Enter both your Provider ID and access key.",
+      signingIn: "Signing in...",
+      invalidCredentials: "Invalid Provider ID or access key.",
+      providerNotFoundOrInactive: "Your provider account was not found or is inactive. Contact the TURBO owner.",
+      sessionExpired: "Your session ended. Please sign in again.",
+      networkError: "Network error while contacting the server. Check your connection and try again.",
+      signedOut: "Signed out.",
+      dashboardHeading: "Channel Listings",
+      dashboardSubtitle: "Submit, edit, or withdraw your channel listings.",
+      openProfileFromDashBtn: "Profile & Logo",
+      refreshBtn: "Refresh",
+      newListingBtn: "New Listing",
+      colChannelName: "Channel",
+      colChannelKey: "Channel Key",
+      colStatus: "Status",
+      colUpdated: "Updated",
+      colActions: "Actions",
+      statusPending: "Waiting for review",
+      statusApproved: "Live in the Store",
+      statusRejected: "Rejected",
+      statusWithdrawn: "Withdrawn",
+      reviewNotePrefix: "Owner note: ",
+      editBtn: "Edit",
+      withdrawBtn: "Withdraw",
+      emptyListings: "No channel listings yet. Click \"New Listing\" to submit a .turbotv manifest.",
+      loadingListings: "Loading listings...",
+      createHeading: "Submit New Channel Listing",
+      editHeading: "Edit Channel Listing",
+      closeEditorBtn: "Close",
+      fileInputLabel: "Load .turbotv File (max 64 KiB)",
+      fileInputHint: "Select a .turbotv JSON file up to 64 KiB, or paste/edit the manifest below.",
+      textareaLabel: ".turbotv Manifest (JSON)",
+      validateOnlyBtn: "Validate Manifest",
+      saveListingBtn: "Save Listing",
+      fileTooLarge: "File exceeds the 64 KiB limit.",
+      fileReadError: "Could not read the selected file.",
+      manifestValid: "Manifest is valid.",
+      creatingListing: "Submitting listing...",
+      updatingListing: "Updating listing...",
+      listingCreated: "Listing submitted and waiting for review.",
+      listingUpdated: "Listing updated.",
+      duplicateChannelKey: "A listing with this channel key already exists. Use a unique channel id.",
+      withdrawConfirmTitle: "Confirm Withdrawal",
+      withdrawConfirmText: "Withdraw listing \"{name}\" ({key})? Its status will change to Withdrawn.",
+      confirmWithdrawBtn: "Confirm Withdraw",
+      cancelWithdrawBtn: "Cancel",
+      withdrawingListing: "Withdrawing listing...",
+      listingWithdrawn: "Listing withdrawn.",
+      providerBadgeFormat: "{name} ({slug})",
+      errNotObject: "Manifest must be a JSON object.",
+      errInvalidJson: "Invalid JSON syntax: {message}",
+      errFormat: "Top-level \"format\" must be \"turbotv\".",
+      errVersion: "Top-level \"version\" must be 0.",
+      errId: "Top-level \"id\" must be 1 to 64 characters using lowercase letters, digits, dots, or hyphens.",
+      errUpdated: "Top-level \"updated\" must be a valid ISO date string.",
+      errChannelObj: "\"channel\" must be an object.",
+      errChannelName: "\"channel.name\" must be a non-empty string.",
+      errChannelDesc: "\"channel.description\" must be a string of at most 300 characters.",
+      errChannelCountry: "\"channel.country\" must be a 2-letter uppercase ISO country code.",
+      errChannelLanguages: "\"channel.languages\" must be an array of 1 to 5 BCP 47 language tags.",
+      errChannelCategory: "\"channel.category\" must be one of: news, sports, movies, series, music, kids, documentary, culture, education, general, other.",
+      errChannelLogo: "\"channel.logo\" must be a valid https:// URL.",
+      errProviderObj: "\"provider\" must be an object.",
+      errProviderIdSlug: "\"provider.id\" must match your provider slug (\"{slug}\").",
+      errProviderName: "\"provider.name\" must be a non-empty string.",
+      errProviderWebsite: "\"provider.website\" must be a valid https:// URL.",
+      errSourceObj: "\"source\" must be an object.",
+      errSourceType: "\"source.type\" must be \"hls\".",
+      errSourceUrl: "\"source.url\" must be a valid https:// URL.",
+      errLicenseObj: "\"license\" must be an object.",
+      errLicenseHolder: "\"license.holder\" must be a non-empty string.",
+      errLicenseTermsUrl: "\"license.terms_url\" must be a valid https:// URL.",
+      errLicenseRegions: "\"license.regions\" must be a non-empty array that is either [\"*\"] or 2-letter uppercase ISO country codes.",
+
+      profileHeading: "Provider Profile",
+      profileSubtitle: "View your approved profile and request updates to your display name or logo.",
+      refreshProfileBtn: "Refresh Profile",
+      loadingProfile: "Loading profile...",
+      currentProfileKindPrefix: "Kind: ",
+      currentProfileSlugPrefix: "Slug: ",
+      noLogoSet: "No logo set",
+      editProfileHeading: "Request Profile Change",
+      editProfileHint: "Changes are reviewed by the TURBO owner before appearing on your profile.",
+      profileDisplayNameLabel: "Display Name",
+      profileDisplayNameHint: "1 to 80 characters after trimming, plain text only.",
+      profileLogoLabel: "Logo Image (PNG, WebP, or JPEG)",
+      profileLogoHint: "Scaled to at most 256 px (or 192 px if needed) and kept within 90,000 characters. Metadata is stripped.",
+      profileLogoPreviewTitle: "New logo preview",
+      clearProfileLogoBtn: "Remove Selected Logo",
+      submitProfileChangeBtn: "Submit Change Request",
+      pendingChangesHeading: "Pending & Rejected Change Requests",
+      pendingChangesSubtitle: "Approved changes are already applied to your active profile above.",
+      noProfileChanges: "No pending or rejected profile changes.",
+      profileNameEmpty: "Display name must be between 1 and 80 characters after trimming.",
+      profileNameTooLong: "Display name must be 80 characters or fewer after trimming.",
+      profileNamePlainText: "Display name must be plain text without control or angle-bracket characters.",
+      profileLogoFileType: "Logo must be a PNG, WebP, or JPEG image.",
+      profileLogoFileRead: "Could not read the selected logo image.",
+      profileLogoDecodeError: "Could not decode the selected logo image.",
+      profileLogoDataUriInvalid: "Generated logo data URI is invalid.",
+      profileLogoTooLarge: "Processed logo exceeds the 90,000-character limit even at 192 px. Choose a simpler image.",
+      profileNothingChanged: "Change the display name or choose a new logo before submitting.",
+      submittingProfileChange: "Submitting profile change...",
+      profileChangeSubmitted: "Submitted. The change will appear after the owner approves it.",
+      profileTooManyPending: "You already have 3 changes waiting for review.",
+      profileChangeStatusPending: "Waiting for review",
+      profileChangeStatusRejected: "Rejected",
+      profileChangeNameLabel: "Requested name: ",
+      profileChangeLogoLabel: "Requested logo: ",
+      profileChangeLogoIncluded: "New logo attached"
+    };
+
+    function formatStr(template, params = {}) {
+      return template.replace(/\{(\w+)\}/g, (_, key) =>
+        Object.prototype.hasOwnProperty.call(params, key) ? String(params[key]) : ""
+      );
+    }
+
+    function setLiveMessage(el, message, kind = "info") {
+      if (!el) return;
+      el.textContent = message || "";
+      el.classList.remove("live-error", "live-info", "live-ok");
+      if (message) {
+        el.classList.add(kind === "error" ? "live-error" : kind === "ok" ? "live-ok" : "live-info");
+      }
+    }
+
+    function isValidHttpsUrl(value) {
+      if (typeof value !== "string" || value.trim() === "") return false;
+      try {
+        const parsed = new URL(value);
+        return parsed.protocol === "https:" && Boolean(parsed.hostname);
+      } catch {
+        return false;
+      }
+    }
+
+    function isIsoDateString(value) {
+      if (typeof value !== "string" || value.trim() === "") return false;
+      const isoPattern = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}))?$/;
+      if (!isoPattern.test(value.trim())) return false;
+      const timestamp = Date.parse(value);
+      return Number.isFinite(timestamp);
+    }
+
+    function isBcp47Tag(tag) {
+      return typeof tag === "string" && /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(tag);
+    }
+
+    function isIsoCountryCode(code) {
+      return typeof code === "string" && /^[A-Z]{2}$/.test(code);
+    }
+
+    function validateTurboTv(rawText, providerSlug) {
+      const errors = [];
+      let doc;
+      try {
+        doc = JSON.parse(rawText);
+      } catch (err) {
+        return {
+          ok: false,
+          errors: [formatStr(STRINGS.errInvalidJson, { message: err && err.message ? err.message : "parse error" })],
+          data: null
+        };
+      }
+
+      if (!doc || typeof doc !== "object" || Array.isArray(doc)) {
+        return { ok: false, errors: [STRINGS.errNotObject], data: null };
+      }
+
+      if (doc.format !== "turbotv") {
+        errors.push(STRINGS.errFormat);
+      }
+
+      if (doc.version !== 0) {
+        errors.push(STRINGS.errVersion);
+      }
+
+      if (typeof doc.id !== "string" || !/^[a-z0-9.-]{1,64}$/.test(doc.id)) {
+        errors.push(STRINGS.errId);
+      }
+
+      if (!isIsoDateString(doc.updated)) {
+        errors.push(STRINGS.errUpdated);
+      }
+
+      if (!doc.channel || typeof doc.channel !== "object" || Array.isArray(doc.channel)) {
+        errors.push(STRINGS.errChannelObj);
+      } else {
+        if (typeof doc.channel.name !== "string" || doc.channel.name.trim() === "") {
+          errors.push(STRINGS.errChannelName);
+        }
+        if (doc.channel.description !== undefined) {
+          if (typeof doc.channel.description !== "string" || doc.channel.description.length > 300) {
+            errors.push(STRINGS.errChannelDesc);
+          }
+        }
+        if (!isIsoCountryCode(doc.channel.country)) {
+          errors.push(STRINGS.errChannelCountry);
+        }
+        if (
+          !Array.isArray(doc.channel.languages) ||
+          doc.channel.languages.length < 1 ||
+          doc.channel.languages.length > 5 ||
+          !doc.channel.languages.every(isBcp47Tag)
+        ) {
+          errors.push(STRINGS.errChannelLanguages);
+        }
+        if (typeof doc.channel.category !== "string" || !ALLOWED_CATEGORIES.has(doc.channel.category)) {
+          errors.push(STRINGS.errChannelCategory);
+        }
+        if (doc.channel.logo !== undefined && !isValidHttpsUrl(doc.channel.logo)) {
+          errors.push(STRINGS.errChannelLogo);
+        }
+      }
+
+      if (!doc.provider || typeof doc.provider !== "object" || Array.isArray(doc.provider)) {
+        errors.push(STRINGS.errProviderObj);
+      } else {
+        if (typeof doc.provider.id !== "string" || doc.provider.id !== providerSlug) {
+          errors.push(formatStr(STRINGS.errProviderIdSlug, { slug: providerSlug || "" }));
+        }
+        if (typeof doc.provider.name !== "string" || doc.provider.name.trim() === "") {
+          errors.push(STRINGS.errProviderName);
+        }
+        if (!isValidHttpsUrl(doc.provider.website)) {
+          errors.push(STRINGS.errProviderWebsite);
+        }
+      }
+
+      if (!doc.source || typeof doc.source !== "object" || Array.isArray(doc.source)) {
+        errors.push(STRINGS.errSourceObj);
+      } else {
+        if (doc.source.type !== "hls") {
+          errors.push(STRINGS.errSourceType);
+        }
+        if (!isValidHttpsUrl(doc.source.url)) {
+          errors.push(STRINGS.errSourceUrl);
+        }
+      }
+
+      if (!doc.license || typeof doc.license !== "object" || Array.isArray(doc.license)) {
+        errors.push(STRINGS.errLicenseObj);
+      } else {
+        if (typeof doc.license.holder !== "string" || doc.license.holder.trim() === "") {
+          errors.push(STRINGS.errLicenseHolder);
+        }
+        if (!isValidHttpsUrl(doc.license.terms_url)) {
+          errors.push(STRINGS.errLicenseTermsUrl);
+        }
+        const regions = doc.license.regions;
+        const isWildcardOnly = Array.isArray(regions) && regions.length === 1 && regions[0] === "*";
+        const isCountryArray =
+          Array.isArray(regions) &&
+          regions.length > 0 &&
+          regions.every((r) => typeof r === "string" && isIsoCountryCode(r));
+        if (!isWildcardOnly && !isCountryArray) {
+          errors.push(STRINGS.errLicenseRegions);
+        }
+      }
+
+      return {
+        ok: errors.length === 0,
+        errors,
+        data: errors.length === 0 ? doc : null
+      };
+    }
+
+    function validateProfileName(rawName) {
+      if (typeof rawName !== "string") {
+        return { ok: false, error: STRINGS.profileNameEmpty, value: "" };
+      }
+      const trimmed = rawName.trim();
+      if (trimmed.length < 1) {
+        return { ok: false, error: STRINGS.profileNameEmpty, value: "" };
+      }
+      if (trimmed.length > 80) {
+        return { ok: false, error: STRINGS.profileNameTooLong, value: "" };
+      }
+      if (/[\u0000-\u001F\u007F<>]/.test(trimmed)) {
+        return { ok: false, error: STRINGS.profileNamePlainText, value: "" };
+      }
+      return { ok: true, error: "", value: trimmed };
+    }
+
+    function validateProfileLogo(dataUri) {
+      if (typeof dataUri !== "string" || !dataUri) {
+        return { ok: false, error: STRINGS.profileLogoDataUriInvalid };
+      }
+      if (dataUri.length > MAX_PROFILE_LOGO_CHARS) {
+        return { ok: false, error: STRINGS.profileLogoTooLarge };
+      }
+      if (!PROFILE_LOGO_DATA_URI_RE.test(dataUri)) {
+        return { ok: false, error: STRINGS.profileLogoDataUriInvalid };
+      }
+      return { ok: true, error: "" };
+    }
+
+    const SESSION_KEY = "turbo_provider_session_v1";
+
+    const state = {
+      session: null,
+      provider: null,
+      listings: [],
+      editingId: null,
+      pendingWithdraw: null,
+      refreshTimer: null,
+      activeView: "listings", // "listings" | "profile"
+      profileChanges: [],
+      pendingLogoDataUri: null
+    };
+
+    function loadSession() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.access_token !== "string") return null;
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveSession(sessionObj) {
+      if (!sessionObj) {
+        sessionStorage.removeItem(SESSION_KEY);
+        state.session = null;
+        return;
+      }
+      const expiresAt =
+        typeof sessionObj.expires_at === "number"
+          ? sessionObj.expires_at
+          : Math.floor(Date.now() / 1000) + (Number(sessionObj.expires_in) || 3600);
+
+      const safeSession = {
+        access_token: sessionObj.access_token,
+        refresh_token: sessionObj.refresh_token || "",
+        expires_at: expiresAt,
+        expires_in: Number(sessionObj.expires_in) || 3600,
+        user: sessionObj.user ? { id: sessionObj.user.id, email: sessionObj.user.email } : null
+      };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(safeSession));
+      state.session = safeSession;
+      scheduleTokenRefresh();
+    }
+
+    function clearAllSessionState() {
+      if (state.refreshTimer) {
+        clearTimeout(state.refreshTimer);
+        state.refreshTimer = null;
+      }
+      sessionStorage.removeItem(SESSION_KEY);
+      state.session = null;
+      state.provider = null;
+      state.listings = [];
+      state.editingId = null;
+      state.pendingWithdraw = null;
+      state.activeView = "listings";
+      state.profileChanges = [];
+      state.pendingLogoDataUri = null;
+    }
+
+    function scheduleTokenRefresh() {
+      if (state.refreshTimer) {
+        clearTimeout(state.refreshTimer);
+        state.refreshTimer = null;
+      }
+      if (!state.session || !state.session.refresh_token || !state.session.expires_at) {
+        return;
+      }
+      const nowSec = Math.floor(Date.now() / 1000);
+      const refreshInMs = Math.max((state.session.expires_at - nowSec - 60) * 1000, 5000);
+      state.refreshTimer = setTimeout(async () => {
+        await refreshAccessToken();
+      }, refreshInMs);
+    }
+
+    async function refreshAccessToken() {
+      if (!state.session || !state.session.refresh_token) {
+        handleSessionEnded();
+        return false;
+      }
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_PUBLISHABLE_KEY
+          },
+          body: JSON.stringify({ refresh_token: state.session.refresh_token })
+        });
+        if (!res.ok) {
+          handleSessionEnded();
+          return false;
+        }
+        const data = await res.json();
+        saveSession(data);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function handleSessionEnded() {
+      clearAllSessionState();
+      renderView();
+      setLiveMessage(document.getElementById("loginFeedback"), STRINGS.sessionExpired, "error");
+    }
+
+    async function apiRequest(pathAndQuery, options = {}) {
+      if (!state.session || !state.session.access_token) {
+        handleSessionEnded();
+        throw new Error(STRINGS.sessionExpired);
+      }
+
+      const headers = {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${state.session.access_token}`,
+        ...(options.headers || {})
+      };
+
+      let res;
+      try {
+        res = await fetch(`${SUPABASE_URL}${pathAndQuery}`, {
+          ...options,
+          headers
+        });
+      } catch {
+        throw new Error(STRINGS.networkError);
+      }
+
+      if (res.status === 401) {
+        handleSessionEnded();
+        throw new Error(STRINGS.sessionExpired);
+      }
+
+      return res;
+    }
+
+    function getInitialLetter(name) {
+      if (typeof name !== "string") return "?";
+      const trimmed = name.trim();
+      return trimmed ? trimmed.charAt(0).toUpperCase() : "?";
+    }
+
+    function applyAvatarElement(imgEl, fallbackEl, logoUri, displayName) {
+      const check = validateProfileLogo(logoUri);
+      if (check.ok) {
+        imgEl.src = logoUri;
+        imgEl.alt = displayName || "";
+        imgEl.classList.remove("hidden");
+        fallbackEl.classList.add("hidden");
+        fallbackEl.textContent = "";
+      } else {
+        imgEl.removeAttribute("src");
+        imgEl.alt = "";
+        imgEl.classList.add("hidden");
+        fallbackEl.textContent = getInitialLetter(displayName);
+        fallbackEl.classList.remove("hidden");
+      }
+    }
+
+    function applyStaticStrings() {
+      document.title = STRINGS.appTitle;
+      document.getElementById("appTitle").textContent = STRINGS.appTitle;
+      document.getElementById("panelBadge").textContent = STRINGS.panelBadge;
+      document.getElementById("headerProfileBtn").textContent = STRINGS.profileNavBtn;
+      document.getElementById("headerListingsBtn").textContent = STRINGS.listingsNavBtn;
+      document.getElementById("backToListingsBtn").textContent = STRINGS.backToListingsBtn;
+      document.getElementById("logoutBtn").textContent = STRINGS.logoutBtn;
+
+      document.getElementById("loginHeading").textContent = STRINGS.loginHeading;
+      document.getElementById("loginSubtitle").textContent = STRINGS.loginSubtitle;
+      document.getElementById("providerIdLabel").textContent = STRINGS.providerIdLabel;
+      document.getElementById("accessKeyLabel").textContent = STRINGS.accessKeyLabel;
+      document.getElementById("loginSubmitBtn").textContent = STRINGS.loginSubmitBtn;
+
+      document.getElementById("dashboardHeading").textContent = STRINGS.dashboardHeading;
+      document.getElementById("dashboardSubtitle").textContent = STRINGS.dashboardSubtitle;
+      document.getElementById("openProfileFromDashBtn").textContent = STRINGS.openProfileFromDashBtn;
+      document.getElementById("refreshBtn").textContent = STRINGS.refreshBtn;
+      document.getElementById("newListingBtn").textContent = STRINGS.newListingBtn;
+
+      document.getElementById("colChannelName").textContent = STRINGS.colChannelName;
+      document.getElementById("colChannelKey").textContent = STRINGS.colChannelKey;
+      document.getElementById("colStatus").textContent = STRINGS.colStatus;
+      document.getElementById("colUpdated").textContent = STRINGS.colUpdated;
+      document.getElementById("colActions").textContent = STRINGS.colActions;
+      document.getElementById("emptyListingsMsg").textContent = STRINGS.emptyListings;
+
+      document.getElementById("closeEditorBtn").textContent = STRINGS.closeEditorBtn;
+      document.getElementById("fileInputLabel").textContent = STRINGS.fileInputLabel;
+      document.getElementById("fileInputHint").textContent = STRINGS.fileInputHint;
+      document.getElementById("textareaLabel").textContent = STRINGS.textareaLabel;
+      document.getElementById("validateOnlyBtn").textContent = STRINGS.validateOnlyBtn;
+      document.getElementById("saveListingBtn").textContent = STRINGS.saveListingBtn;
+
+      document.getElementById("withdrawConfirmTitle").textContent = STRINGS.withdrawConfirmTitle;
+      document.getElementById("confirmWithdrawBtn").textContent = STRINGS.confirmWithdrawBtn;
+      document.getElementById("cancelWithdrawBtn").textContent = STRINGS.cancelWithdrawBtn;
+
+      document.getElementById("profileHeading").textContent = STRINGS.profileHeading;
+      document.getElementById("profileSubtitle").textContent = STRINGS.profileSubtitle;
+      document.getElementById("refreshProfileBtn").textContent = STRINGS.refreshProfileBtn;
+      document.getElementById("editProfileHeading").textContent = STRINGS.editProfileHeading;
+      document.getElementById("editProfileHint").textContent = STRINGS.editProfileHint;
+      document.getElementById("profileDisplayNameLabel").textContent = STRINGS.profileDisplayNameLabel;
+      document.getElementById("profileDisplayNameHint").textContent = STRINGS.profileDisplayNameHint;
+      document.getElementById("profileLogoLabel").textContent = STRINGS.profileLogoLabel;
+      document.getElementById("profileLogoHint").textContent = STRINGS.profileLogoHint;
+      document.getElementById("profileLogoPreviewTitle").textContent = STRINGS.profileLogoPreviewTitle;
+      document.getElementById("clearProfileLogoBtn").textContent = STRINGS.clearProfileLogoBtn;
+      document.getElementById("submitProfileChangeBtn").textContent = STRINGS.submitProfileChangeBtn;
+      document.getElementById("pendingChangesHeading").textContent = STRINGS.pendingChangesHeading;
+      document.getElementById("pendingChangesSubtitle").textContent = STRINGS.pendingChangesSubtitle;
+      document.getElementById("noProfileChangesMsg").textContent = STRINGS.noProfileChanges;
+    }
+
+    function renderView() {
+      const loggedIn = Boolean(state.session && state.session.access_token && state.provider);
+      const loginSection = document.getElementById("loginSection");
+      const dashboardSection = document.getElementById("dashboardSection");
+      const profileSection = document.getElementById("profileSection");
+      const sessionBar = document.getElementById("sessionBar");
+      const providerBadge = document.getElementById("providerBadge");
+      const headerProfileBtn = document.getElementById("headerProfileBtn");
+      const headerListingsBtn = document.getElementById("headerListingsBtn");
+      const headerLogoImg = document.getElementById("headerLogoImg");
+      const headerLogoFallback = document.getElementById("headerLogoFallback");
+
+      if (!loggedIn) {
+        loginSection.classList.remove("hidden");
+        dashboardSection.classList.add("hidden");
+        profileSection.classList.add("hidden");
+        sessionBar.classList.add("hidden");
+        headerProfileBtn.classList.add("hidden");
+        headerListingsBtn.classList.add("hidden");
+        headerLogoImg.classList.add("hidden");
+        headerLogoFallback.classList.add("hidden");
+        providerBadge.textContent = "";
+        return;
+      }
+
+      loginSection.classList.add("hidden");
+      sessionBar.classList.remove("hidden");
+      providerBadge.textContent = formatStr(STRINGS.providerBadgeFormat, {
+        name: state.provider.display_name || "",
+        slug: state.provider.slug || ""
+      });
+      applyAvatarElement(
+        headerLogoImg,
+        headerLogoFallback,
+        state.provider.logo,
+        state.provider.display_name
+      );
+
+      if (state.activeView === "profile") {
+        dashboardSection.classList.add("hidden");
+        profileSection.classList.remove("hidden");
+        headerProfileBtn.classList.add("hidden");
+        headerListingsBtn.classList.remove("hidden");
+        renderProfileCurrent();
+        renderProfileChanges();
+      } else {
+        profileSection.classList.add("hidden");
+        dashboardSection.classList.remove("hidden");
+        headerProfileBtn.classList.remove("hidden");
+        headerListingsBtn.classList.add("hidden");
+        renderListings();
+      }
+    }
+
+    function statusLabelFor(status) {
+      switch (status) {
+        case "pending":
+          return { text: STRINGS.statusPending, className: "status-pending" };
+        case "approved":
+          return { text: STRINGS.statusApproved, className: "status-approved" };
+        case "rejected":
+          return { text: STRINGS.statusRejected, className: "status-rejected" };
+        case "withdrawn":
+          return { text: STRINGS.statusWithdrawn, className: "status-withdrawn" };
+        default:
+          return { text: String(status || ""), className: "status-withdrawn" };
+      }
+    }
+
+    function renderListings() {
+      const tbody = document.getElementById("listingsBody");
+      const emptyMsg = document.getElementById("emptyListingsMsg");
+      tbody.textContent = "";
+
+      if (!Array.isArray(state.listings) || state.listings.length === 0) {
+        emptyMsg.classList.remove("hidden");
+        return;
+      }
+      emptyMsg.classList.add("hidden");
+
+      for (const item of state.listings) {
+        const tr = document.createElement("tr");
+
+        const nameTd = document.createElement("td");
+        const channelName =
+          item && item.data && item.data.channel && typeof item.data.channel.name === "string"
+            ? item.data.channel.name
+            : item.channel_key || "";
+        nameTd.textContent = channelName;
+
+        if (item.status === "rejected" && item.review_note) {
+          const noteDiv = document.createElement("div");
+          noteDiv.className = "review-note";
+          noteDiv.textContent = STRINGS.reviewNotePrefix + String(item.review_note);
+          nameTd.appendChild(noteDiv);
+        }
+
+        const keyTd = document.createElement("td");
+        keyTd.textContent = item.channel_key || "";
+
+        const statusTd = document.createElement("td");
+        const pill = document.createElement("span");
+        const st = statusLabelFor(item.status);
+        pill.className = `status-pill ${st.className}`;
+        pill.textContent = st.text;
+        statusTd.appendChild(pill);
+
+        const updatedTd = document.createElement("td");
+        updatedTd.textContent = item.updated_at ? new Date(item.updated_at).toLocaleString() : "";
+
+        const actionsTd = document.createElement("td");
+        const actionsWrap = document.createElement("div");
+        actionsWrap.className = "row-actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "secondary";
+        editBtn.textContent = STRINGS.editBtn;
+        editBtn.addEventListener("click", () => openEditorForExisting(item));
+        actionsWrap.appendChild(editBtn);
+
+        if (item.status !== "withdrawn") {
+          const withdrawBtn = document.createElement("button");
+          withdrawBtn.type = "button";
+          withdrawBtn.className = "danger";
+          withdrawBtn.textContent = STRINGS.withdrawBtn;
+          withdrawBtn.addEventListener("click", () => promptWithdraw(item));
+          actionsWrap.appendChild(withdrawBtn);
+        }
+
+        actionsTd.appendChild(actionsWrap);
+
+        tr.appendChild(nameTd);
+        tr.appendChild(keyTd);
+        tr.appendChild(statusTd);
+        tr.appendChild(updatedTd);
+        tr.appendChild(actionsTd);
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderProfileCurrent() {
+      const p = state.provider;
+      if (!p) return;
+      const imgEl = document.getElementById("currentProfileLogoImg");
+      const fallbackEl = document.getElementById("currentProfileLogoFallback");
+      const nameEl = document.getElementById("currentProfileName");
+      const metaEl = document.getElementById("currentProfileMeta");
+
+      nameEl.textContent = p.display_name || p.slug || "";
+      const parts = [];
+      if (p.slug) parts.push(`${STRINGS.currentProfileSlugPrefix}${p.slug}`);
+      if (p.kind) parts.push(`${STRINGS.currentProfileKindPrefix}${p.kind}`);
+      if (!validateProfileLogo(p.logo).ok) parts.push(STRINGS.noLogoSet);
+      metaEl.textContent = parts.join(" · ");
+
+      applyAvatarElement(imgEl, fallbackEl, p.logo, p.display_name);
+    }
+
+    function renderProfileChanges() {
+      const listEl = document.getElementById("profileChangesList");
+      const emptyEl = document.getElementById("noProfileChangesMsg");
+      listEl.textContent = "";
+
+      const visibleChanges = (state.profileChanges || []).filter((row) => row && row.status !== "approved");
+      if (visibleChanges.length === 0) {
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      for (const row of visibleChanges) {
+        const li = document.createElement("li");
+        li.className = "change-item";
+
+        const mainDiv = document.createElement("div");
+        mainDiv.className = "change-item-main";
+
+        if (validateProfileLogo(row.logo).ok) {
+          const thumb = document.createElement("img");
+          thumb.className = "change-thumb";
+          thumb.src = row.logo;
+          thumb.alt = row.display_name || "";
+          mainDiv.appendChild(thumb);
+        }
+
+        const detailsDiv = document.createElement("div");
+        if (typeof row.display_name === "string" && row.display_name.trim() !== "") {
+          const nameP = document.createElement("div");
+          nameP.textContent = STRINGS.profileChangeNameLabel + row.display_name;
+          detailsDiv.appendChild(nameP);
+        }
+        if (validateProfileLogo(row.logo).ok) {
+          const logoP = document.createElement("div");
+          logoP.className = "hint";
+          logoP.textContent = STRINGS.profileChangeLogoIncluded;
+          detailsDiv.appendChild(logoP);
+        }
+        if (row.created_at) {
+          const timeP = document.createElement("div");
+          timeP.className = "hint";
+          timeP.textContent = new Date(row.created_at).toLocaleString();
+          detailsDiv.appendChild(timeP);
+        }
+        if (row.status === "rejected" && row.review_note) {
+          const noteDiv = document.createElement("div");
+          noteDiv.className = "review-note";
+          noteDiv.textContent = STRINGS.reviewNotePrefix + String(row.review_note);
+          detailsDiv.appendChild(noteDiv);
+        }
+
+        mainDiv.appendChild(detailsDiv);
+
+        const pill = document.createElement("span");
+        if (row.status === "rejected") {
+          pill.className = "status-pill status-rejected";
+          pill.textContent = STRINGS.profileChangeStatusRejected;
+        } else {
+          pill.className = "status-pill status-pending";
+          pill.textContent = STRINGS.profileChangeStatusPending;
+        }
+
+        li.appendChild(mainDiv);
+        li.appendChild(pill);
+        listEl.appendChild(li);
+      }
+    }
+
+    function clearLogoPreview() {
+      state.pendingLogoDataUri = null;
+      const previewWrap = document.getElementById("profileLogoPreviewWrap");
+      const previewImg = document.getElementById("profileLogoPreviewImg");
+      const previewMeta = document.getElementById("profileLogoPreviewMeta");
+      const fileInput = document.getElementById("profileLogoInput");
+      previewWrap.hidden = true;
+      previewImg.removeAttribute("src");
+      previewImg.alt = "";
+      previewMeta.textContent = "";
+      if (fileInput) fileInput.value = "";
+    }
+
+    function setLogoPreview(dataUri, width, height, mimeType) {
+      state.pendingLogoDataUri = dataUri;
+      const previewWrap = document.getElementById("profileLogoPreviewWrap");
+      const previewImg = document.getElementById("profileLogoPreviewImg");
+      const previewMeta = document.getElementById("profileLogoPreviewMeta");
+      previewImg.src = dataUri;
+      previewImg.alt = STRINGS.profileLogoPreviewTitle;
+      previewMeta.textContent = `${width}×${height} px · ${mimeType} · ${dataUri.length} chars`;
+      previewWrap.hidden = false;
+    }
+
+    function renderCanvasDataUri(img, maxSide, mimeType, quality) {
+      const longest = Math.max(img.naturalWidth || 1, img.naturalHeight || 1);
+      const scale = Math.min(1, maxSide / longest);
+      const targetW = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+      const targetH = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      const uri =
+        typeof quality === "number"
+          ? canvas.toDataURL(mimeType, quality)
+          : canvas.toDataURL(mimeType);
+      return { uri, width: targetW, height: targetH, mimeType };
+    }
+
+    function processLogoFileToDataUri(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !/^image\/(png|webp|jpeg)$/i.test(file.type)) {
+          reject(new Error(STRINGS.profileLogoFileType));
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error(STRINGS.profileLogoFileRead));
+        reader.onload = () => {
+          // The CSP allows only data: images, so preview from the data URL, not a blob: URL.
+          const objectUrl = reader.result;
+          const img = new Image();
+          img.onload = () => {
+            const sizesToTry = [256, 192];
+            for (const maxSide of sizesToTry) {
+              const candidates = [];
+              const pngRes = renderCanvasDataUri(img, maxSide, "image/png");
+              if (pngRes && validateProfileLogo(pngRes.uri).ok) {
+                candidates.push(pngRes);
+              }
+              const webpRes = renderCanvasDataUri(img, maxSide, "image/webp", 0.9);
+              if (webpRes && webpRes.uri.startsWith("data:image/webp") && validateProfileLogo(webpRes.uri).ok) {
+                candidates.push(webpRes);
+              }
+              if (candidates.length > 0) {
+                candidates.sort((a, b) => a.uri.length - b.uri.length);
+                resolve(candidates[0]);
+                return;
+              }
+            }
+            reject(new Error(STRINGS.profileLogoTooLarge));
+          };
+          img.onerror = () => {
+            reject(new Error(STRINGS.profileLogoDecodeError));
+          };
+          img.src = objectUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function fetchProviderRecord(uid) {
+      const query = `/rest/v1/providers?select=display_name,logo,kind,slug&id=eq.${encodeURIComponent(uid)}`;
+      const res = await apiRequest(query, { method: "GET" });
+      if (!res.ok) {
+        throw new Error(STRINGS.providerNotFoundOrInactive);
+      }
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) {
+        return null;
+      }
+      return rows[0];
+    }
+
+    async function fetchProfileChanges() {
+      const query =
+        "/rest/v1/provider_profile_changes?select=id,display_name,logo,status,review_note,created_at&order=created_at.desc";
+      const res = await apiRequest(query, { method: "GET" });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.message || `HTTP ${res.status}`);
+      }
+      const rows = await res.json();
+      state.profileChanges = Array.isArray(rows) ? rows : [];
+      renderProfileChanges();
+    }
+
+    async function loadProfileSection() {
+      const uid = state.session && state.session.user ? state.session.user.id : "";
+      const feedbackEl = document.getElementById("profileFeedback");
+      setLiveMessage(feedbackEl, STRINGS.loadingProfile, "info");
+      try {
+        if (uid) {
+          const providerRow = await fetchProviderRecord(uid);
+          if (!providerRow) {
+            setLiveMessage(document.getElementById("loginFeedback"), STRINGS.providerNotFoundOrInactive, "error");
+            await signOut(false);
+            return;
+          }
+          state.provider = providerRow;
+          document.getElementById("profileDisplayNameInput").value = providerRow.display_name || "";
+        }
+        renderProfileCurrent();
+        await fetchProfileChanges();
+        setLiveMessage(feedbackEl, "", "info");
+      } catch (err) {
+        setLiveMessage(feedbackEl, err && err.message ? err.message : STRINGS.networkError, "error");
+      }
+    }
+
+    async function loadListings() {
+      const feedbackEl = document.getElementById("dashboardFeedback");
+      setLiveMessage(feedbackEl, STRINGS.loadingListings, "info");
+      try {
+        const res = await apiRequest("/rest/v1/listings?select=*&order=updated_at.desc", {
+          method: "GET"
+        });
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.message || `HTTP ${res.status}`);
+        }
+        const rows = await res.json();
+        state.listings = Array.isArray(rows) ? rows : [];
+        renderListings();
+        setLiveMessage(feedbackEl, "", "info");
+      } catch (err) {
+        setLiveMessage(feedbackEl, err && err.message ? err.message : STRINGS.networkError, "error");
+      }
+    }
+
+    function openEditorForNew() {
+      state.editingId = null;
+      document.getElementById("editorHeading").textContent = STRINGS.createHeading;
+      document.getElementById("turbotvFileInput").value = "";
+      const slug = state.provider ? state.provider.slug : "provider";
+      const sample = {
+        format: "turbotv",
+        version: 0,
+        id: "example-channel",
+        updated: new Date().toISOString(),
+        channel: {
+          name: "Example Channel",
+          description: "Sample channel manifest.",
+          country: "US",
+          languages: ["en"],
+          category: "general"
+        },
+        provider: {
+          id: slug,
+          name: state.provider && state.provider.display_name ? state.provider.display_name : slug,
+          website: "https://example.com"
+        },
+        source: {
+          type: "hls",
+          url: "https://example.com/stream/master.m3u8"
+        },
+        license: {
+          holder: state.provider && state.provider.display_name ? state.provider.display_name : slug,
+          terms_url: "https://example.com/terms",
+          regions: ["*"]
+        }
+      };
+      document.getElementById("manifestTextarea").value = JSON.stringify(sample, null, 2);
+      setLiveMessage(document.getElementById("editorFeedback"), "", "info");
+      document.getElementById("editorCard").classList.remove("hidden");
+    }
+
+    function openEditorForExisting(item) {
+      state.editingId = item.id;
+      document.getElementById("editorHeading").textContent = STRINGS.editHeading;
+      document.getElementById("turbotvFileInput").value = "";
+      document.getElementById("manifestTextarea").value = JSON.stringify(item.data || {}, null, 2);
+      setLiveMessage(document.getElementById("editorFeedback"), "", "info");
+      document.getElementById("editorCard").classList.remove("hidden");
+    }
+
+    function closeEditor() {
+      state.editingId = null;
+      document.getElementById("editorCard").classList.add("hidden");
+      setLiveMessage(document.getElementById("editorFeedback"), "", "info");
+    }
+
+    function promptWithdraw(item) {
+      state.pendingWithdraw = item;
+      const channelName =
+        item && item.data && item.data.channel && typeof item.data.channel.name === "string"
+          ? item.data.channel.name
+          : item.channel_key || "";
+      document.getElementById("withdrawConfirmText").textContent = formatStr(STRINGS.withdrawConfirmText, {
+        name: channelName,
+        key: item.channel_key || ""
+      });
+      document.getElementById("withdrawConfirmBox").classList.remove("hidden");
+    }
+
+    function hideWithdrawConfirm() {
+      state.pendingWithdraw = null;
+      document.getElementById("withdrawConfirmBox").classList.add("hidden");
+    }
+
+    async function performWithdraw() {
+      const item = state.pendingWithdraw;
+      if (!item) return;
+      const feedbackEl = document.getElementById("dashboardFeedback");
+      setLiveMessage(feedbackEl, STRINGS.withdrawingListing, "info");
+      try {
+        const res = await apiRequest(`/rest/v1/listings?id=eq.${encodeURIComponent(item.id)}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Prefer: "return=representation"
+          },
+          body: JSON.stringify({
+            status: "withdrawn",
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.message || `HTTP ${res.status}`);
+        }
+        hideWithdrawConfirm();
+        await loadListings();
+        setLiveMessage(feedbackEl, STRINGS.listingWithdrawn, "ok");
+      } catch (err) {
+        setLiveMessage(feedbackEl, err && err.message ? err.message : STRINGS.networkError, "error");
+      }
+    }
+
+    async function signOut(showSignedOutMsg = true) {
+      const token = state.session ? state.session.access_token : null;
+      clearAllSessionState();
+      renderView();
+      if (token) {
+        try {
+          await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+            method: "POST",
+            headers: {
+              apikey: SUPABASE_PUBLISHABLE_KEY,
+              Authorization: `Bearer ${token}`
+            }
+          });
+        } catch {
+          // Ignore logout network error after clearing local session
+        }
+      }
+      if (showSignedOutMsg) {
+        setLiveMessage(document.getElementById("loginFeedback"), STRINGS.signedOut, "info");
+      }
+    }
+
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+      const loginFeedback = document.getElementById("loginFeedback");
+      const rawId = document.getElementById("providerIdInput").value.trim();
+      const accessKey = document.getElementById("accessKeyInput").value;
+
+      if (!rawId || !accessKey) {
+        setLiveMessage(loginFeedback, STRINGS.missingCredentials, "error");
+        return;
+      }
+
+      const submitBtn = document.getElementById("loginSubmitBtn");
+      submitBtn.disabled = true;
+      setLiveMessage(loginFeedback, STRINGS.signingIn, "info");
+
+      try {
+        const email = `${rawId}${AUTH_EMAIL_DOMAIN}`;
+        const authRes = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_PUBLISHABLE_KEY
+          },
+          body: JSON.stringify({ email, password: accessKey })
+        });
+
+        if (!authRes.ok) {
+          setLiveMessage(loginFeedback, STRINGS.invalidCredentials, "error");
+          return;
+        }
+
+        const authData = await authRes.json();
+        saveSession(authData);
+
+        const uid = authData.user && authData.user.id ? authData.user.id : "";
+        const providerRow = uid ? await fetchProviderRecord(uid) : null;
+        if (!providerRow) {
+          await signOut(false);
+          setLiveMessage(loginFeedback, STRINGS.providerNotFoundOrInactive, "error");
+          return;
+        }
+
+        state.provider = providerRow;
+        state.activeView = "listings";
+        document.getElementById("accessKeyInput").value = "";
+        setLiveMessage(loginFeedback, "", "info");
+        renderView();
+        await loadListings();
+      } catch (err) {
+        clearAllSessionState();
+        renderView();
+        setLiveMessage(loginFeedback, err && err.message ? err.message : STRINGS.networkError, "error");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    function handleFileChange(event) {
+      const editorFeedback = document.getElementById("editorFeedback");
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (file.size > MAX_TURBOTV_BYTES) {
+        setLiveMessage(editorFeedback, STRINGS.fileTooLarge, "error");
+        event.target.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = typeof reader.result === "string" ? reader.result : "";
+        document.getElementById("manifestTextarea").value = text;
+        const result = validateTurboTv(text, state.provider ? state.provider.slug : "");
+        if (result.ok) {
+          setLiveMessage(editorFeedback, STRINGS.manifestValid, "ok");
+        } else {
+          setLiveMessage(editorFeedback, result.errors.join("\n"), "error");
+        }
+      };
+      reader.onerror = () => {
+        setLiveMessage(editorFeedback, STRINGS.fileReadError, "error");
+      };
+      reader.readAsText(file);
+    }
+
+    function handleValidateClick() {
+      const rawText = document.getElementById("manifestTextarea").value;
+      const editorFeedback = document.getElementById("editorFeedback");
+      const result = validateTurboTv(rawText, state.provider ? state.provider.slug : "");
+      if (result.ok) {
+        setLiveMessage(editorFeedback, STRINGS.manifestValid, "ok");
+      } else {
+        setLiveMessage(editorFeedback, result.errors.join("\n"), "error");
+      }
+    }
+
+    async function handleListingSubmit(event) {
+      event.preventDefault();
+      const editorFeedback = document.getElementById("editorFeedback");
+      const dashboardFeedback = document.getElementById("dashboardFeedback");
+      const rawText = document.getElementById("manifestTextarea").value;
+
+      if (new TextEncoder().encode(rawText).length > MAX_TURBOTV_BYTES) {
+        setLiveMessage(editorFeedback, STRINGS.fileTooLarge, "error");
+        return;
+      }
+
+      const validation = validateTurboTv(rawText, state.provider ? state.provider.slug : "");
+      if (!validation.ok) {
+        setLiveMessage(editorFeedback, validation.errors.join("\n"), "error");
+        return;
+      }
+
+      const doc = validation.data;
+      const saveBtn = document.getElementById("saveListingBtn");
+      saveBtn.disabled = true;
+
+      try {
+        if (state.editingId) {
+          setLiveMessage(editorFeedback, STRINGS.updatingListing, "info");
+          const res = await apiRequest(`/rest/v1/listings?id=eq.${encodeURIComponent(state.editingId)}`, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              Prefer: "return=representation"
+            },
+            body: JSON.stringify({
+              data: doc,
+              updated_at: new Date().toISOString()
+            })
+          });
+          if (!res.ok) {
+            const errBody = await res.json().catch(() => ({}));
+            throw new Error(errBody.message || `HTTP ${res.status}`);
+          }
+          closeEditor();
+          await loadListings();
+          setLiveMessage(dashboardFeedback, STRINGS.listingUpdated, "ok");
+        } else {
+          setLiveMessage(editorFeedback, STRINGS.creatingListing, "info");
+          const uid = state.session && state.session.user ? state.session.user.id : "";
+          const channelKey = `${doc.provider.id}/${doc.id}`;
+          const res = await apiRequest("/rest/v1/listings", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Prefer: "return=representation"
+            },
+            body: JSON.stringify({
+              provider_id: uid,
+              channel_key: channelKey,
+              data: doc,
+              status: "pending"
+            })
+          });
+          if (res.status === 409) {
+            setLiveMessage(editorFeedback, STRINGS.duplicateChannelKey, "error");
+            return;
+          }
+          if (!res.ok) {
+            const errBody = await res.json().catch(() => ({}));
+            throw new Error(errBody.message || `HTTP ${res.status}`);
+          }
+          closeEditor();
+          await loadListings();
+          setLiveMessage(dashboardFeedback, STRINGS.listingCreated, "ok");
+        }
+      } catch (err) {
+        setLiveMessage(editorFeedback, err && err.message ? err.message : STRINGS.networkError, "error");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    async function handleProfileLogoChange(event) {
+      const formFeedback = document.getElementById("profileFormFeedback");
+      const file = event.target.files && event.target.files[0];
+      if (!file) {
+        clearLogoPreview();
+        return;
+      }
+
+      try {
+        const processed = await processLogoFileToDataUri(file);
+        setLogoPreview(processed.uri, processed.width, processed.height, processed.mimeType);
+        setLiveMessage(formFeedback, "", "info");
+      } catch (err) {
+        clearLogoPreview();
+        setLiveMessage(formFeedback, err && err.message ? err.message : STRINGS.profileLogoFileRead, "error");
+      }
+    }
+
+    async function handleProfileEditSubmit(event) {
+      event.preventDefault();
+      const formFeedback = document.getElementById("profileFormFeedback");
+      const profileFeedback = document.getElementById("profileFeedback");
+      const nameInput = document.getElementById("profileDisplayNameInput");
+
+      const nameCheck = validateProfileName(nameInput.value);
+      if (!nameCheck.ok) {
+        setLiveMessage(formFeedback, nameCheck.error, "error");
+        return;
+      }
+
+      const currentName = state.provider && typeof state.provider.display_name === "string"
+        ? state.provider.display_name.trim()
+        : "";
+      const nameChanged = nameCheck.value !== currentName;
+
+      let logoToSend = null;
+      if (state.pendingLogoDataUri) {
+        const logoCheck = validateProfileLogo(state.pendingLogoDataUri);
+        if (!logoCheck.ok) {
+          setLiveMessage(formFeedback, logoCheck.error, "error");
+          return;
+        }
+        logoToSend = state.pendingLogoDataUri;
+      }
+
+      if (!nameChanged && !logoToSend) {
+        setLiveMessage(formFeedback, STRINGS.profileNothingChanged, "error");
+        return;
+      }
+
+      const uid = state.session && state.session.user ? state.session.user.id : "";
+      const payload = { provider_id: uid };
+      if (nameChanged) {
+        payload.display_name = nameCheck.value;
+      }
+      if (logoToSend) {
+        payload.logo = logoToSend;
+      }
+
+      const submitBtn = document.getElementById("submitProfileChangeBtn");
+      submitBtn.disabled = true;
+      setLiveMessage(formFeedback, STRINGS.submittingProfileChange, "info");
+
+      try {
+        const res = await apiRequest("/rest/v1/provider_profile_changes", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Prefer: "return=representation"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          const rawMsg = typeof errBody.message === "string" ? errBody.message : "";
+          const lowerMsg = rawMsg.toLowerCase();
+          if (
+            lowerMsg.includes("pending") ||
+            lowerMsg.includes("limit") ||
+            lowerMsg.includes("3") ||
+            lowerMsg.includes("maximum") ||
+            lowerMsg.includes("too many")
+          ) {
+            setLiveMessage(formFeedback, STRINGS.profileTooManyPending, "error");
+            return;
+          }
+          throw new Error(rawMsg || `HTTP ${res.status}`);
+        }
+
+        clearLogoPreview();
+        setLiveMessage(formFeedback, "", "info");
+        await loadProfileSection();
+        setLiveMessage(profileFeedback, STRINGS.profileChangeSubmitted, "ok");
+      } catch (err) {
+        setLiveMessage(formFeedback, err && err.message ? err.message : STRINGS.networkError, "error");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    async function openProfileView() {
+      state.activeView = "profile";
+      closeEditor();
+      hideWithdrawConfirm();
+      renderView();
+      await loadProfileSection();
+    }
+
+    async function openListingsView() {
+      state.activeView = "listings";
+      clearLogoPreview();
+      setLiveMessage(document.getElementById("profileFormFeedback"), "", "info");
+      renderView();
+      await loadListings();
+    }
+
+    function bindEvents() {
+      document.getElementById("loginForm").addEventListener("submit", handleLoginSubmit);
+      document.getElementById("logoutBtn").addEventListener("click", () => signOut(true));
+      document.getElementById("headerProfileBtn").addEventListener("click", openProfileView);
+      document.getElementById("openProfileFromDashBtn").addEventListener("click", openProfileView);
+      document.getElementById("headerListingsBtn").addEventListener("click", openListingsView);
+      document.getElementById("backToListingsBtn").addEventListener("click", openListingsView);
+      document.getElementById("refreshProfileBtn").addEventListener("click", loadProfileSection);
+      document.getElementById("profileLogoInput").addEventListener("change", handleProfileLogoChange);
+      document.getElementById("clearProfileLogoBtn").addEventListener("click", () => {
+        clearLogoPreview();
+        setLiveMessage(document.getElementById("profileFormFeedback"), "", "info");
+      });
+      document.getElementById("profileEditForm").addEventListener("submit", handleProfileEditSubmit);
+      document.getElementById("refreshBtn").addEventListener("click", loadListings);
+      document.getElementById("newListingBtn").addEventListener("click", openEditorForNew);
+      document.getElementById("closeEditorBtn").addEventListener("click", closeEditor);
+      document.getElementById("turbotvFileInput").addEventListener("change", handleFileChange);
+      document.getElementById("validateOnlyBtn").addEventListener("click", handleValidateClick);
+      document.getElementById("listingForm").addEventListener("submit", handleListingSubmit);
+      document.getElementById("confirmWithdrawBtn").addEventListener("click", performWithdraw);
+      document.getElementById("cancelWithdrawBtn").addEventListener("click", hideWithdrawConfirm);
+    }
+
+    if (typeof window !== "undefined") {
+      window.validateTurboTv = validateTurboTv;
+      window.validateProfileName = validateProfileName;
+      window.validateProfileLogo = validateProfileLogo;
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      applyStaticStrings();
+      bindEvents();
+
+      const existing = loadSession();
+      if (existing && existing.access_token) {
+        state.session = existing;
+        scheduleTokenRefresh();
+        try {
+          const uid = existing.user && existing.user.id ? existing.user.id : "";
+          const providerRow = uid ? await fetchProviderRecord(uid) : null;
+          if (!providerRow) {
+            await signOut(false);
+            setLiveMessage(document.getElementById("loginFeedback"), STRINGS.providerNotFoundOrInactive, "error");
+            return;
+          }
+          state.provider = providerRow;
+          state.activeView = "listings";
+          renderView();
+          await loadListings();
+        } catch {
+          renderView();
+        }
+      } else {
+        renderView();
+      }
+    });
+  </script>
+</body>
+</html>
