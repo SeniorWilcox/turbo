@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'sha256-bcmAKZsfbyeYmxv8XgyWLAbPyWocQXgUI8+LuRCoSnk='; style-src 'sha256-YYDqEj0s/dVPn471E+GaWgwm2c1msjuSddPlaDvIkxM='; connect-src https://jhjtkwtpvdeoufqwzylf.supabase.co; img-src data: 'self'; base-uri 'none'; form-action 'none';"
+    content="default-src 'none'; script-src 'sha256-80KpzoYGTFuwCA3qGWVjg5PaCHSQBQl4wunA0aA9Jnk='; style-src 'sha256-1ghaU614QVtzuDNdCwWlwT7GzVxpXnAenTECiK0EVJM='; connect-src https://jhjtkwtpvdeoufqwzylf.supabase.co; img-src data: 'self'; base-uri 'none'; form-action 'none';"
   />
   <title>TURBO Provider Panel</title>
   <style>
@@ -288,6 +288,19 @@
       background: rgba(52, 211, 153, 0.12);
       border-color: var(--ok);
       color: #a7f3d0;
+    }
+
+    .live-action-row {
+      margin-top: 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .live-action-row button {
+      min-height: 36px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.875rem;
     }
 
     .toolbar {
@@ -764,6 +777,9 @@
       listingCreated: "Listing submitted and waiting for review.",
       listingUpdated: "Listing updated.",
       duplicateChannelKey: "A listing with this channel key already exists. Use a unique channel id.",
+      duplicateListingGeneric: "You already have a listing for this channel. Open it with Edit to resubmit it for review.",
+      duplicateListingWithdrawnOrRejected: "This channel was withdrawn or rejected. Open it with Edit and save to send it for review again.",
+      openExistingListingBtn: "Open existing listing",
       withdrawConfirmTitle: "Confirm Withdrawal",
       withdrawConfirmText: "Withdraw listing \"{name}\" ({key})? Its status will change to Withdrawn.",
       confirmWithdrawBtn: "Confirm Withdraw",
@@ -834,6 +850,13 @@
       profileChangeLogoIncluded: "New logo attached"
     };
 
+    function duplicateMessageFor(status) {
+      if (status === "withdrawn" || status === "rejected") {
+        return STRINGS.duplicateListingWithdrawnOrRejected;
+      }
+      return STRINGS.duplicateListingGeneric;
+    }
+
     function formatStr(template, params = {}) {
       return template.replace(/\{(\w+)\}/g, (_, key) =>
         Object.prototype.hasOwnProperty.call(params, key) ? String(params[key]) : ""
@@ -846,6 +869,35 @@
       el.classList.remove("live-error", "live-info", "live-ok");
       if (message) {
         el.classList.add(kind === "error" ? "live-error" : kind === "ok" ? "live-ok" : "live-info");
+      }
+    }
+
+    function renderDuplicateConflictMessage(el, existingListing) {
+      if (!el) return;
+      const status = existingListing ? existingListing.status : "";
+      const messageText = duplicateMessageFor(status);
+      el.textContent = "";
+      el.classList.remove("live-error", "live-info", "live-ok");
+      el.classList.add("live-error");
+
+      const textNode = document.createElement("span");
+      textNode.textContent = messageText;
+      el.appendChild(textNode);
+
+      if (existingListing) {
+        const actionRow = document.createElement("div");
+        actionRow.className = "live-action-row";
+
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "secondary";
+        openBtn.textContent = STRINGS.openExistingListingBtn;
+        openBtn.addEventListener("click", () => {
+          openEditorForExisting(existingListing);
+        });
+
+        actionRow.appendChild(openBtn);
+        el.appendChild(actionRow);
       }
     }
 
@@ -2010,7 +2062,8 @@
             })
           });
           if (res.status === 409) {
-            setLiveMessage(editorFeedback, STRINGS.duplicateChannelKey, "error");
+            const existing = (state.listings || []).find((row) => row && row.channel_key === channelKey) || null;
+            renderDuplicateConflictMessage(editorFeedback, existing);
             return;
           }
           if (!res.ok) {
@@ -2174,6 +2227,7 @@
       window.validateProfileName = validateProfileName;
       window.validateProfileLogo = validateProfileLogo;
       window.canDeleteListing = canDeleteListing;
+      window.duplicateMessageFor = duplicateMessageFor;
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
