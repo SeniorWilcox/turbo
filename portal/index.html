@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'sha256-rTeJ5xAnAgjG4RdHMl+/hbXqyQJ1IeOsiK7nznD8r4Y='; style-src 'sha256-YUFsOgC1LRH0K026CcDN1Qe5O2nMLrykpBsAL1gZ/B0='; connect-src https://jhjtkwtpvdeoufqwzylf.supabase.co; img-src data: 'self'; base-uri 'none'; form-action 'none';"
+    content="default-src 'none'; script-src 'sha256-bcmAKZsfbyeYmxv8XgyWLAbPyWocQXgUI8+LuRCoSnk='; style-src 'sha256-YYDqEj0s/dVPn471E+GaWgwm2c1msjuSddPlaDvIkxM='; connect-src https://jhjtkwtpvdeoufqwzylf.supabase.co; img-src data: 'self'; base-uri 'none'; form-action 'none';"
   />
   <title>TURBO Provider Panel</title>
   <style>
@@ -249,6 +249,14 @@
       margin-top: 0.3rem;
     }
 
+    .delete-note {
+      max-width: 260px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
     .live-region {
       min-height: 1.5rem;
       margin: 0.75rem 0 1rem;
@@ -362,6 +370,10 @@
       min-height: 36px;
       padding: 0.35rem 0.7rem;
       font-size: 0.875rem;
+    }
+
+    .delete-action-group {
+      margin-top: 0.35rem;
     }
 
     .confirm-box {
@@ -676,6 +688,7 @@
     const AUTH_EMAIL_DOMAIN = "@providers.example.com";
     const MAX_TURBOTV_BYTES = 65536;
     const MAX_PROFILE_LOGO_CHARS = 90000;
+    const TWO_CLICK_DELETE_MS = 5000;
     const PROFILE_LOGO_DATA_URI_RE = /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/;
     const ALLOWED_CATEGORIES = new Set([
       "news",
@@ -727,6 +740,11 @@
       reviewNotePrefix: "Owner note: ",
       editBtn: "Edit",
       withdrawBtn: "Withdraw",
+      deleteBtn: "Delete",
+      pressAgainToDeleteBtn: "Press again to delete",
+      deletePermanentNote: "Deleting removes the listing permanently. You can submit the channel again afterwards.",
+      deletingListing: "Deleting listing...",
+      listingDeleted: "Listing deleted.",
       emptyListings: "No channel listings yet. Click \"New Listing\" to submit a .turbotv manifest.",
       loadingListings: "Loading listings...",
       createHeading: "Submit New Channel Listing",
@@ -828,6 +846,31 @@
       if (message) {
         el.classList.add(kind === "error" ? "live-error" : kind === "ok" ? "live-ok" : "live-info");
       }
+    }
+
+    function canDeleteListing(status, role) {
+      if (role === "owner") {
+        return status === "approved" || status === "rejected";
+      }
+      if (role === "provider") {
+        return status === "approved" || status === "rejected" || status === "withdrawn";
+      }
+      return false;
+    }
+
+    function extractServerErrorMessage(errBody, fallbackStatus) {
+      if (errBody && typeof errBody === "object") {
+        if (typeof errBody.message === "string" && errBody.message.trim()) {
+          return errBody.message.trim();
+        }
+        if (typeof errBody.error_description === "string" && errBody.error_description.trim()) {
+          return errBody.error_description.trim();
+        }
+        if (typeof errBody.hint === "string" && errBody.hint.trim()) {
+          return errBody.hint.trim();
+        }
+      }
+      return `Request failed (HTTP ${fallbackStatus}).`;
     }
 
     function isValidHttpsUrl(value) {
@@ -1009,11 +1052,22 @@
       listings: [],
       editingId: null,
       pendingWithdraw: null,
+      armedDeleteListingId: null,
+      deleteArmTimer: null,
       refreshTimer: null,
-      activeView: "listings", // "listings" | "profile"
+      activeView: "listings",
       profileChanges: [],
       pendingLogoDataUri: null
     };
+
+    function disarmDeleteListing() {
+      if (state.deleteArmTimer) {
+        clearTimeout(state.deleteArmTimer);
+        state.deleteArmTimer = null;
+      }
+      state.armedDeleteListingId = null;
+      renderListings();
+    }
 
     function loadSession() {
       try {
@@ -1051,6 +1105,11 @@
     }
 
     function clearAllSessionState() {
+      if (state.deleteArmTimer) {
+        clearTimeout(state.deleteArmTimer);
+        state.deleteArmTimer = null;
+      }
+      state.armedDeleteListingId = null;
       if (state.refreshTimer) {
         clearTimeout(state.refreshTimer);
         state.refreshTimer = null;
@@ -1291,6 +1350,53 @@
       }
     }
 
+    async function handleDeleteListing(item) {
+      const feedbackEl = document.getElementById("dashboardFeedback");
+      if (!item || !canDeleteListing(item.status, "provider")) return;
+
+      if (state.armedDeleteListingId !== item.id) {
+        if (state.deleteArmTimer) {
+          clearTimeout(state.deleteArmTimer);
+          state.deleteArmTimer = null;
+        }
+        state.armedDeleteListingId = item.id;
+        renderListings();
+        state.deleteArmTimer = setTimeout(() => {
+          if (state.armedDeleteListingId === item.id) {
+            disarmDeleteListing();
+          }
+        }, TWO_CLICK_DELETE_MS);
+        return;
+      }
+
+      if (state.deleteArmTimer) {
+        clearTimeout(state.deleteArmTimer);
+        state.deleteArmTimer = null;
+      }
+      state.armedDeleteListingId = null;
+      setLiveMessage(feedbackEl, STRINGS.deletingListing, "info");
+
+      try {
+        const res = await apiRequest(`/rest/v1/listings?id=eq.${encodeURIComponent(item.id)}`, {
+          method: "DELETE",
+          headers: {
+            Prefer: "return=representation"
+          }
+        });
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(extractServerErrorMessage(errBody, res.status));
+        }
+        state.listings = state.listings.filter((row) => row.id !== item.id);
+        renderListings();
+        await loadListings();
+        setLiveMessage(feedbackEl, STRINGS.listingDeleted, "ok");
+      } catch (err) {
+        renderListings();
+        setLiveMessage(feedbackEl, err && err.message ? err.message : STRINGS.networkError, "error");
+      }
+    }
+
     function renderListings() {
       const tbody = document.getElementById("listingsBody");
       const emptyMsg = document.getElementById("emptyListingsMsg");
@@ -1353,6 +1459,26 @@
         }
 
         actionsTd.appendChild(actionsWrap);
+
+        if (canDeleteListing(item.status, "provider")) {
+          const deleteGroup = document.createElement("div");
+          deleteGroup.className = "delete-action-group";
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "danger";
+          deleteBtn.textContent =
+            state.armedDeleteListingId === item.id ? STRINGS.pressAgainToDeleteBtn : STRINGS.deleteBtn;
+          deleteBtn.addEventListener("click", () => handleDeleteListing(item));
+
+          const noteP = document.createElement("div");
+          noteP.className = "delete-note";
+          noteP.textContent = STRINGS.deletePermanentNote;
+
+          deleteGroup.appendChild(deleteBtn);
+          deleteGroup.appendChild(noteP);
+          actionsTd.appendChild(deleteGroup);
+        }
 
         tr.appendChild(nameTd);
         tr.appendChild(keyTd);
@@ -1504,10 +1630,10 @@
         const reader = new FileReader();
         reader.onerror = () => reject(new Error(STRINGS.profileLogoFileRead));
         reader.onload = () => {
-          // The CSP allows only data: images, so preview from the data URL, not a blob: URL.
-          const objectUrl = reader.result;
+          const objectUrl = URL.createObjectURL(file);
           const img = new Image();
           img.onload = () => {
+            URL.revokeObjectURL(objectUrl);
             const sizesToTry = [256, 192];
             for (const maxSide of sizesToTry) {
               const candidates = [];
@@ -1528,11 +1654,12 @@
             reject(new Error(STRINGS.profileLogoTooLarge));
           };
           img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
             reject(new Error(STRINGS.profileLogoDecodeError));
           };
           img.src = objectUrl;
         };
-        reader.readAsDataURL(file);
+        reader.readAsArrayBuffer(file);
       });
     }
 
@@ -1555,7 +1682,7 @@
       const res = await apiRequest(query, { method: "GET" });
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
-        throw new Error(errBody.message || `HTTP ${res.status}`);
+        throw new Error(extractServerErrorMessage(errBody, res.status));
       }
       const rows = await res.json();
       state.profileChanges = Array.isArray(rows) ? rows : [];
@@ -1594,7 +1721,7 @@
         });
         if (!res.ok) {
           const errBody = await res.json().catch(() => ({}));
-          throw new Error(errBody.message || `HTTP ${res.status}`);
+          throw new Error(extractServerErrorMessage(errBody, res.status));
         }
         const rows = await res.json();
         state.listings = Array.isArray(rows) ? rows : [];
@@ -1694,7 +1821,7 @@
         });
         if (!res.ok) {
           const errBody = await res.json().catch(() => ({}));
-          throw new Error(errBody.message || `HTTP ${res.status}`);
+          throw new Error(extractServerErrorMessage(errBody, res.status));
         }
         hideWithdrawConfirm();
         await loadListings();
@@ -1859,7 +1986,7 @@
           });
           if (!res.ok) {
             const errBody = await res.json().catch(() => ({}));
-            throw new Error(errBody.message || `HTTP ${res.status}`);
+            throw new Error(extractServerErrorMessage(errBody, res.status));
           }
           closeEditor();
           await loadListings();
@@ -1887,7 +2014,7 @@
           }
           if (!res.ok) {
             const errBody = await res.json().catch(() => ({}));
-            throw new Error(errBody.message || `HTTP ${res.status}`);
+            throw new Error(extractServerErrorMessage(errBody, res.status));
           }
           closeEditor();
           await loadListings();
@@ -2045,6 +2172,7 @@
       window.validateTurboTv = validateTurboTv;
       window.validateProfileName = validateProfileName;
       window.validateProfileLogo = validateProfileLogo;
+      window.canDeleteListing = canDeleteListing;
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
