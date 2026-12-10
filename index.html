@@ -71,8 +71,15 @@ p{color:var(--muted);line-height:1.55;margin:0 0 24px}
 .row{display:flex;justify-content:space-between;gap:12px}
 
 .sidebar{position:relative;width:230px;flex:none;background:rgba(11,11,13,.9);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:8px}
+.sidebar .logo svg{display:none}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+    .modal[hidden]{display:none}
+    .modal-card{background:#0b0b0d;border:1px solid var(--line);border-radius:16px;padding:26px;max-width:520px;width:100%}
+    .dropzone{border:2px dashed var(--accent);border-radius:14px;min-height:160px;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:var(--muted);cursor:pointer;background:rgba(var(--rgb),.08)}
+    .dropzone.over{background:rgba(var(--rgb),.22);color:#fff}
+    .dropzone:focus-visible{outline:3px solid var(--light);outline-offset:3px}
 .sidebar .logo{width:100%;max-width:200px;margin:6px 0 20px 4px;filter:drop-shadow(0 0 12px rgba(var(--rgb),.45))}
-@media (max-width:700px){.sidebar .logo img{display:none}.sidebar .logo svg{width:44px}}
+@media (max-width:700px){.sidebar .logo img{display:none}.sidebar .logo svg{display:block;width:44px}}
 .nav{position:relative;z-index:1;overflow:hidden;font:inherit;text-align:left;color:#fff;background:transparent;border:2px solid transparent;border-radius:10px;padding:12px 14px;min-height:48px;cursor:pointer;transition:transform .15s}
 .nav:active{transform:scale(.97)}
 .nav::before{content:"";position:absolute;inset:0;background:rgba(var(--rgb),.5);transform:scaleY(0);transform-origin:top;pointer-events:none}
@@ -224,8 +231,20 @@ body.calm .step.on{animation:none}
           <p class="err" id="stMsg" role="status"></p>
           <div class="grid" id="stGrid"></div>
         </div>
+        
+<div id="dropModal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dropT">
+    <h2 id="dropT" data-i="drop_t"></h2>
+    <p data-i="drop_d"></p>
+    <div id="dropZone" class="dropzone" role="button" tabindex="0" data-i="drop_zone" aria-label=""></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="dropPick" data-i="drop_pick"></button>
+      <button class="btn ghost" id="dropCancel" data-i="cancel"></button>
+    </div>
+  </div>
+</div>
         <div id="pHome">
-          <div class="bar"><button class="btn" id="hImp" data-i="imp"></button><input type="file" id="hFile" accept=".turbotv,.turbopack,application/json" hidden><span class="pill" id="hOn"></span><button class="pill" id="hUpdBtn" hidden></button></div>
+          <div class="bar"><button class="btn" id="hImp" data-i="imp"></button><input type="file" id="hFile" hidden><span class="pill" id="hOn"></span><button class="pill" id="hUpdBtn" hidden></button></div>
           <p class="err" id="hMsg" role="alert"></p>
           <div class="card prev" id="hPrev" hidden><h3 data-i="prev_t"></h3><div id="hPrevBody"></div><div class="rowb" style="margin:14px 0 0"><button class="btn" id="hAdd" data-i="add"></button><button class="btn ghost" id="hCancel" data-i="cancel"></button></div></div>
           <div id="hList"><div class="card" id="hEmpty" style="margin-bottom:16px"><h3 data-i="empty_t"></h3><span data-i="empty_d"></span><div class="rowb" style="margin:14px 0 0"><button class="btn ghost" id="hEx" data-i="ex"></button></div></div><div class="grid" id="hGrid"></div></div>
@@ -235,6 +254,8 @@ body.calm .step.on{animation:none}
           <div class="card" style="max-width:560px;margin-bottom:18px"><h3 id="uVer"></h3><p id="uStat" role="status" style="margin:0 0 12px"></p><h3 id="uNotesH" data-i="u_notes" hidden></h3><pre id="uNotes"></pre><div class="rowb" style="margin:0"><button class="btn" id="uCheck" data-i="u_check"></button><button class="btn" id="uGet" data-i="u_get" hidden></button></div></div>
           <div class="sgroup"><h3 data-i="g_upd"></h3><div class="grp" data-g="upd"></div></div>
           <div class="card" style="max-width:560px"><p data-i="u_cred" style="margin:0 0 12px"></p><button class="btn ghost" id="uRepo" data-i="u_repo"></button></div>
+          <div class="card" style="max-width:560px;margin-top:18px"><h3 data-i="bug_t"></h3><p data-i="bug_d" style="margin:0 0 14px"></p><button class="btn" id="xBtn" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" style="vertical-align:-3px;margin-right:8px" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg><span data-i="bug_btn"></span></button></div>
+
         </div>
         <div id="pSettings" hidden>
           <div class="sgroup"><h3 data-i="g_lang"></h3><div class="grp" data-g="lang"></div></div>
@@ -252,7 +273,7 @@ body.calm .step.on{animation:none}
 <script>
 (function(){
 var T={
-ru:{verified:"Проверенный поставщик",w_title:"Добро пожаловать",w_text:"Настроим всё за минуту. Нажмите «Start», чтобы начать.",
+ru:{bug_t:"Нашли ошибку или есть вопрос?",bug_d:"Напишите мне в X: там я отвечаю на ошибки и вопросы о приложении.",bug_btn:"Написать в X",drop_t:"Добавить канал",drop_d:"Перетащите сюда файл .turbotv или выберите его на компьютере.",drop_zone:"Перетащите файл сюда или нажмите здесь",drop_pick:"Выбрать файл",verified:"Проверенный поставщик",w_title:"Добро пожаловать",w_text:"Настроим всё за минуту. Нажмите «Start», чтобы начать.",
 st_lang:"Язык",st_lang_d:"Выберите язык интерфейса. Его можно изменить позже в настройках.",
 st_acc:"Акцентный цвет",st_acc_d:"Этим цветом подсвечиваются выбранные элементы и фон.",
 st_size:"Размер текста",st_size_d:"Выберите размер, который удобно читать.",
@@ -274,8 +295,8 @@ or:"или",
 
 
 
-reset:"Сбросить данные и показать приветствие",reset_c:"Нажмите ещё раз для подтверждения",imp:"Импортировать канал",on_l:"Онлайн",off_l:"Офлайн",empty_t:"Каналов пока нет",empty_d:"Импортируйте файл .turbotv, чтобы добавить первый канал.",ex:"Попробовать пример канала",prev_t:"Добавить этот канал?",add:"Добавить",cancel:"Отмена",rm:"Удалить канал",l_prov:"Поставщик",l_chan:"Канал",l_src:"Трансляция",l_lic:"Лицензия",l_sig:"Подпись",unv:"Не проверена",e_pack:"Паки (.turbopack) в этой версии пока не поддерживаются.",e_size:"Файл больше 64 КиБ.",e_json:"Файл не является корректным JSON.",e_bad:"Это не корректный файл .turbotv",v_off:"Вы офлайн. Прямым эфирам нужен интернет.",v_stall:"Картинка остановилась, а звук идёт. Видеовывод этого компьютера не справился с потоком. Перезапустите программу: на Linux она уже использует безопасный режим вывода.",v_err:"Не удалось загрузить трансляцию. Возможно, она не работает, заблокирована в вашем регионе или ограничена поставщиком. В онлайн-просмотре внешние соединения заблокированы всегда.",c_play:"Играть",c_pause:"Пауза",c_live:"В эфир",c_fs:"На весь экран",c_seek:"Перемотка",c_vol:"Громкость",c_lag:"Отставание",c_win:"окно перемотки",c_none:"Для этого потока перемотка недоступна",nav_about:"О программе",about_d:"Версия, обновления и сведения о проекте.",g_upd:"Проверять обновления при запуске",u_ver:"Версия",u_idle:"Нажмите кнопку, чтобы проверить обновления.",u_chk:"Проверяю…",u_none:"У вас последняя версия.",u_new:"Доступна версия {v}.",u_unav:"Сведения об обновлениях пока недоступны. Возможно, релизы ещё закрыты.",u_err:"Не удалось проверить обновления. Попробуйте позже.",u_off:"Вы офлайн.",u_check:"Проверить обновления",u_get:"Скачать обновление",u_notes:"Что нового",u_repo:"Репозиторий",u_cred:"Создано на Tauri и hls.js. Исходный код доступен по лицензии PolyForm Noncommercial 1.0.0.",u_pill:"Доступно обновление",u_install:"Установить обновление",u_inst:"Загрузка и установка… {p}%",u_done:"Обновление установлено. Приложение перезапускается.",store_s:"Каналы от доверенных поставщиков.",sync_ing:"синхронизация…",sync_ok:"синхронизировано",sync_off:"офлайн, синхронизация позже",sync_err:"ошибка синхронизации",nav_store:"Магазин",st_ph:"Поиск каналов",st_ref:"Обновить",st_load:"Загрузка…",st_off:"Для магазина нужен интернет.",st_off_c:"Нет интернета. Показан последний сохранённый список.",st_err:"Не удалось загрузить магазин. Попробуйте позже.",st_err_c:"Не удалось обновить магазин. Показан последний сохранённый список.",st_empty:"В магазине пока нет каналов.",st_none:"Ничего не найдено.",st_add:"Добавить",st_added:"Добавлено",k_official:"Официальный",k_community:"Сообщества",sig_official:"Из магазина, подтверждённый поставщик",sig_community:"Из магазина, поставщик сообщества (не подтверждён)",},
-en:{verified:"Verified provider",w_title:"Welcome",w_text:"Let’s set things up in a minute. Press “Start” to begin.",
+reset:"Сбросить данные и показать приветствие",reset_c:"Нажмите ещё раз для подтверждения",imp:"Импортировать канал",on_l:"Онлайн",off_l:"Офлайн",empty_t:"Каналов пока нет",empty_d:"Импортируйте файл .turbotv, чтобы добавить первый канал.",ex:"Попробовать пример канала",prev_t:"Добавить этот канал?",add:"Добавить",cancel:"Отмена",rm:"Удалить канал",l_prov:"Поставщик",l_chan:"Канал",l_src:"Трансляция",l_lic:"Лицензия",l_sig:"Подпись",unv:"Не проверена",e_pack:"Паки (.turbopack) в этой версии пока не поддерживаются.",e_size:"Файл больше 64 КиБ.",e_json:"Файл не является корректным JSON.",e_bad:"Это не корректный файл .turbotv",v_off:"Вы офлайн. Прямым эфирам нужен интернет.",v_stall:"Картинка остановилась, а звук идёт. Видеовывод этого компьютера не справился с потоком. Перезапустите программу: на Linux она уже использует безопасный режим вывода.",v_err:"Не удалось загрузить трансляцию. Возможно, она не работает, заблокирована в вашем регионе или ограничена поставщиком.",c_play:"Играть",c_pause:"Пауза",c_live:"В эфир",c_fs:"На весь экран",c_seek:"Перемотка",c_vol:"Громкость",c_lag:"Отставание",c_win:"окно перемотки",c_none:"Для этого потока перемотка недоступна",nav_about:"О программе",about_d:"Версия, обновления и сведения о проекте.",g_upd:"Проверять обновления при запуске",u_ver:"Версия",u_idle:"Нажмите кнопку, чтобы проверить обновления.",u_chk:"Проверяю…",u_none:"У вас последняя версия.",u_new:"Доступна версия {v}.",u_unav:"Сведения об обновлениях пока недоступны. Возможно, релизы ещё закрыты.",u_err:"Не удалось проверить обновления. Попробуйте позже.",u_off:"Вы офлайн.",u_check:"Проверить обновления",u_get:"Скачать обновление",u_notes:"Что нового",u_repo:"Репозиторий",u_cred:"Создано на Tauri и hls.js. Исходный код доступен по лицензии PolyForm Noncommercial 1.0.0.",u_pill:"Доступно обновление",u_install:"Установить обновление",u_inst:"Загрузка и установка… {p}%",u_done:"Обновление установлено. Приложение перезапускается.",store_s:"Каналы от доверенных поставщиков.",sync_ing:"синхронизация…",sync_ok:"синхронизировано",sync_off:"офлайн, синхронизация позже",sync_err:"ошибка синхронизации",nav_store:"Магазин",st_ph:"Поиск каналов",st_ref:"Обновить",st_load:"Загрузка…",st_off:"Для магазина нужен интернет.",st_off_c:"Нет интернета. Показан последний сохранённый список.",st_err:"Не удалось загрузить магазин. Попробуйте позже.",st_err_c:"Не удалось обновить магазин. Показан последний сохранённый список.",st_empty:"В магазине пока нет каналов.",st_none:"Ничего не найдено.",st_add:"Добавить",st_added:"Добавлено",k_official:"Официальный",k_community:"Сообщества",sig_official:"Из магазина, подтверждённый поставщик",sig_community:"Из магазина, поставщик сообщества (не подтверждён)",},
+en:{bug_t:"Found a bug or have a question?",bug_d:"Write to me on X: I answer bug reports and questions about the app.",bug_btn:"Write on X",drop_t:"Add a channel",drop_d:"Drop a .turbotv file here, or choose it from your computer.",drop_zone:"Drop the file here or click here",drop_pick:"Choose file",verified:"Verified provider",w_title:"Welcome",w_text:"Let’s set things up in a minute. Press “Start” to begin.",
 st_lang:"Language",st_lang_d:"Choose the interface language. You can change it later in Settings.",
 st_acc:"Accent color",st_acc_d:"This color highlights selected items and the background.",
 st_size:"Text size",st_size_d:"Choose a size that is comfortable to read.",
@@ -297,7 +318,7 @@ or:"or",
 
 
 
-reset:"Reset data and show welcome screen",reset_c:"Press again to confirm",imp:"Import channel",on_l:"Online",off_l:"Offline",empty_t:"No channels yet",empty_d:"Import a .turbotv file to add your first channel.",ex:"Try the example channel",prev_t:"Add this channel?",add:"Add",cancel:"Cancel",rm:"Remove channel",l_prov:"Provider",l_chan:"Channel",l_src:"Stream",l_lic:"License",l_sig:"Signature",unv:"Unverified",e_pack:"Packs (.turbopack) are not supported in this preview yet.",e_size:"The file is larger than 64 KiB.",e_json:"The file is not valid JSON.",e_bad:"Not a valid .turbotv file",v_off:"You are offline. Live channels need internet.",v_stall:"The picture stopped while the sound plays. This computer's video output could not keep up with the stream. Restart the program; on Linux it now uses a safer display mode.",v_err:"The stream could not be loaded. It may be offline, blocked in your region or restricted by the provider. In the online preview, outside connections are always blocked.",c_play:"Play",c_pause:"Pause",c_live:"Live",c_fs:"Full screen",c_seek:"Rewind",c_vol:"Volume",c_lag:"Behind live",c_win:"rewind window",c_none:"Rewind is not available for this stream",nav_about:"About",about_d:"Version, updates and credits.",g_upd:"Check for updates on startup",u_ver:"Version",u_idle:"Press the button to check for updates.",u_chk:"Checking…",u_none:"You have the latest version.",u_new:"Version {v} is available.",u_unav:"Update information is not available yet. The releases may still be private.",u_err:"Could not check for updates. Try again later.",u_off:"You are offline.",u_check:"Check for updates",u_get:"Download update",u_notes:"What’s new",u_repo:"Repository",u_cred:"Built with Tauri and hls.js. Source code is available under the PolyForm Noncommercial License 1.0.0.",u_pill:"Update available",u_install:"Install update",u_inst:"Downloading and installing… {p}%",u_done:"Update installed. The app is restarting.",store_s:"Channels from trusted providers.",sync_ing:"syncing…",sync_ok:"synced",sync_off:"offline, will sync later",sync_err:"sync failed",nav_store:"Store",st_ph:"Search channels",st_ref:"Refresh",st_load:"Loading…",st_off:"The Store needs an internet connection.",st_off_c:"No internet. Showing the last saved list.",st_err:"Could not load the Store. Try again later.",st_err_c:"Could not refresh the Store. Showing the last saved list.",st_empty:"No channels in the Store yet.",st_none:"Nothing found.",st_add:"Add",st_added:"Added",k_official:"Official",k_community:"Community",sig_official:"Store listing, verified provider",sig_community:"Store listing, community provider (not verified)",}
+reset:"Reset data and show welcome screen",reset_c:"Press again to confirm",imp:"Import channel",on_l:"Online",off_l:"Offline",empty_t:"No channels yet",empty_d:"Import a .turbotv file to add your first channel.",ex:"Try the example channel",prev_t:"Add this channel?",add:"Add",cancel:"Cancel",rm:"Remove channel",l_prov:"Provider",l_chan:"Channel",l_src:"Stream",l_lic:"License",l_sig:"Signature",unv:"Unverified",e_pack:"Packs (.turbopack) are not supported in this preview yet.",e_size:"The file is larger than 64 KiB.",e_json:"The file is not valid JSON.",e_bad:"Not a valid .turbotv file",v_off:"You are offline. Live channels need internet.",v_stall:"The picture stopped while the sound plays. This computer's video output could not keep up with the stream. Restart the program; on Linux it now uses a safer display mode.",v_err:"The stream could not be loaded. It may be offline, blocked in your region or restricted by the provider.",c_play:"Play",c_pause:"Pause",c_live:"Live",c_fs:"Full screen",c_seek:"Rewind",c_vol:"Volume",c_lag:"Behind live",c_win:"rewind window",c_none:"Rewind is not available for this stream",nav_about:"About",about_d:"Version, updates and credits.",g_upd:"Check for updates on startup",u_ver:"Version",u_idle:"Press the button to check for updates.",u_chk:"Checking…",u_none:"You have the latest version.",u_new:"Version {v} is available.",u_unav:"Update information is not available yet. The releases may still be private.",u_err:"Could not check for updates. Try again later.",u_off:"You are offline.",u_check:"Check for updates",u_get:"Download update",u_notes:"What’s new",u_repo:"Repository",u_cred:"Built with Tauri and hls.js. Source code is available under the PolyForm Noncommercial License 1.0.0.",u_pill:"Update available",u_install:"Install update",u_inst:"Downloading and installing… {p}%",u_done:"Update installed. The app is restarting.",store_s:"Channels from trusted providers.",sync_ing:"syncing…",sync_ok:"synced",sync_off:"offline, will sync later",sync_err:"sync failed",nav_store:"Store",st_ph:"Search channels",st_ref:"Refresh",st_load:"Loading…",st_off:"The Store needs an internet connection.",st_off_c:"No internet. Showing the last saved list.",st_err:"Could not load the Store. Try again later.",st_err_c:"Could not refresh the Store. Showing the last saved list.",st_empty:"No channels in the Store yet.",st_none:"Nothing found.",st_add:"Add",st_added:"Added",k_official:"Official",k_community:"Community",sig_official:"Store listing, verified provider",sig_community:"Store listing, community provider (not verified)",}
 };
 var ACC={
 purple:{a:"#8b5cf6",r:"139,92,246",l:"#c4b0ff",d:"#3b1b8f"},
@@ -486,7 +507,7 @@ function start(c){
   var v=$("#vid"),st=$("#vStat"),u=c.source.url;stop();st.textContent="";retries=0;
   if(!navigator.onLine){st.textContent=t("v_off");return}
   v.onerror=function(){st.textContent=t("v_err")};
-  if(window.Hls&&Hls.isSupported()){hls=new Hls({maxLiveSyncPlaybackRate:1.05,backBufferLength:60});hls.on(Hls.Events.ERROR,function(e,x){if(x.fatal)st.textContent=t("v_err")});hls.loadSource(u);hls.attachMedia(v)}
+  if(window.Hls&&Hls.isSupported()){hls=new Hls({maxLiveSyncPlaybackRate:1.05,backBufferLength:60});hls.on(Hls.Events.ERROR,function(e,x){if(x.fatal){st.textContent=t("v_err")+" ["+x.type+" / "+x.details+"]"}});hls.loadSource(u);hls.attachMedia(v)}
   else if(v.canPlayType("application/vnd.apple.mpegurl"))v.src=u;
   else{st.textContent=t("v_err");return}
   v.addEventListener("playing",function once(){v.removeEventListener("playing",once);watchPlayback(v,st)});
@@ -512,13 +533,25 @@ function renderHome(){
     b.appendChild(w);b.onclick=function(){playing=key(d);renderHome();start(d)};g.appendChild(b)});
   if(cur){$("#pTit").textContent=cur.channel.name;var pl=$("#pLogo");pl.innerHTML="";pl.appendChild(logoEl(cur));$("#pInfo").textContent=cur.provider.name+(cur.license.holder!==cur.provider.name?", "+cur.license.holder:"")}
 }
-$("#hImp").addEventListener("click",function(){$("#hFile").click()});
-$("#hFile").addEventListener("change",function(){
-  var inp=this,f=inp.files&&inp.files[0];inp.value="";if(!f)return;
-  if(/\.turbopack$/i.test(f.name))return say("e_pack");
-  if(f.size>65536)return say("e_size");
-  var r=new FileReader();r.onload=function(){offer(r.result)};r.readAsText(f);
-});
+$("#hImp").addEventListener("click",openDrop);
+function readImport(f){
+  if(!f)return;
+  if(/\.turbopack$/i.test(f.name)){closeDrop();return say("e_pack")}
+  if(f.size>65536){closeDrop();return say("e_size")}
+  var r=new FileReader();r.onload=function(){closeDrop();offer(r.result)};r.readAsText(f);
+}
+function openDrop(){$("#dropModal").hidden=false;$("#dropZone").focus()}
+function closeDrop(){$("#dropModal").hidden=true}
+$("#hFile").addEventListener("change",function(){var inp=this,f=inp.files&&inp.files[0];inp.value="";readImport(f)});
+$("#dropPick").addEventListener("click",function(){$("#hFile").click()});
+$("#dropZone").addEventListener("click",function(){$("#hFile").click()});
+$("#dropZone").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#hFile").click()}});
+$("#dropCancel").addEventListener("click",closeDrop);
+$("#dropModal").addEventListener("click",function(e){if(e.target===this)closeDrop()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("#dropModal").hidden)closeDrop()});
+["dragenter","dragover"].forEach(function(ev){$("#dropZone").addEventListener(ev,function(e){e.preventDefault();this.classList.add("over")})});
+["dragleave","drop"].forEach(function(ev){$("#dropZone").addEventListener(ev,function(e){e.preventDefault();this.classList.remove("over")})});
+$("#dropZone").addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files[0];readImport(f)});
 $("#hEx").addEventListener("click",function(){offer(JSON.stringify(EX))});
 $("#hCancel").addEventListener("click",function(){pend=null;pendSrc=null;renderHome()});
 $("#hAdd").addEventListener("click",function(){
@@ -533,10 +566,11 @@ $("#pRm").addEventListener("click",function(){CH=CH.filter(function(d){return ke
 var APP_VERSION="0.1.0",UPD_REPO="NEXUS-Labs-Global/turbo",upd={s:"idle",v:"",notes:"",url:""};
 function vp(s){return String(s).replace(/^v/i,"").split("-")[0].split(".").map(function(x){return parseInt(x,10)||0})}
 function newer(a,b){var x=vp(a),y=vp(b);for(var i=0;i<3;i++){var p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false}
-function openExt(u){if(!/^https:\/\/github\.com\//.test(u))return;var o=window.__TAURI__&&window.__TAURI__.opener;if(o&&o.openUrl)o.openUrl(u);else window.open(u,"_blank","noopener")}
+function openExt(u){if(!/^https:\/\/(github\.com|x\.com)\//.test(u))return;var o=window.__TAURI__&&window.__TAURI__.opener;if(o&&o.openUrl)o.openUrl(u);else window.open(u,"_blank","noopener")}
+function isLinux(){return /Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent)}
 function checkUpd(){
   if(!navigator.onLine){upd.s="offline";renderAbout();return}
-  upd.s="checking";renderAbout();var TU=window.__TAURI__&&window.__TAURI__.updater;if(TU){TU.check().then(function(u){if(u)upd={s:"new",v:u.version,notes:String(u.body||"").slice(0,2000),url:"",u:u};else upd.s="none"}).catch(function(){upd.s="error"}).then(renderAbout);return}
+  upd.s="checking";renderAbout();var TU=!isLinux()&&window.__TAURI__&&window.__TAURI__.updater;if(TU){TU.check().then(function(u){if(u)upd={s:"new",v:u.version,notes:String(u.body||"").slice(0,2000),url:"",u:u};else upd.s="none"}).catch(function(){upd.s="error"}).then(renderAbout);return}
   fetch("https://api.github.com/repos/"+UPD_REPO+"/releases/latest",{headers:{Accept:"application/vnd.github+json"}})
   .then(function(r){if(r.status===404){upd.s="unavailable";throw 0}if(!r.ok)throw 0;return r.json()})
   .then(function(j){var tag=String(j.tag_name||"");if(newer(tag,APP_VERSION))upd={s:"new",v:tag.replace(/^v/i,""),notes:String(j.body||"").slice(0,2000),url:String(j.html_url||"")};else upd.s="none"})
@@ -561,6 +595,7 @@ function installUpd(){
 $("#uCheck").addEventListener("click",checkUpd);
 $("#uGet").addEventListener("click",installUpd);
 $("#uRepo").addEventListener("click",function(){openExt("https://github.com/"+UPD_REPO)});
+$("#xBtn").addEventListener("click",function(){openExt("https://x.com/SeniorWilcox")});
 $("#hUpdBtn").addEventListener("click",function(){gotoPage("about")});
 /* Store: reads the public catalog of approved channels. No account and no personal data are sent. */
 var SB_URL="https://jhjtkwtpvdeoufqwzylf.supabase.co",SB_KEY="sb_publishable_PUK8ZWoG9mnokreYz07ezg_cJt_ueAo",STK=KEY+":store",ST={rows:[],s:"idle",t:0},pendSrc=null;
