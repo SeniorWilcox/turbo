@@ -175,9 +175,121 @@ body.calm .step.on{animation:none}
     .nav-ic { width: 20px; height: 20px; flex: none; }
     .vbadge { width: 18px; height: 18px; flex: none; margin-left: 6px; display: inline-block; vertical-align: middle; }
     .prov { display: inline-flex; align-items: center; flex-wrap: wrap; }
+
+    #splash{position:fixed;inset:0;background:#000;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s ease}
+    #splash.out{opacity:0;pointer-events:none}
+    #splash.gone{display:none}
+    #spLogo{width:min(560px,70vw);height:auto;overflow:visible}
+    #spLogo .blk{opacity:0;transform-box:fill-box;transform-origin:center;transform:translate(calc(var(--x)*1px),calc(var(--y)*1px)) rotate(calc(var(--r)*1deg));transition:transform .9s cubic-bezier(.2,1.25,.35,1) var(--d),opacity .25s ease var(--d)}
+    #splash.go #spLogo .blk,#splash.final #spLogo .blk{opacity:1;transform:none}
+    #splash.final #spLogo .blk{transition:none}
+    #spLogo{transform-origin:center;transform:scale(1)}
+    #splash.go #spLogo{animation:spImpact .5s ease 2.0s 1}
+    @keyframes spImpact{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}
+    #spLogo #spBlocks{transition:fill .35s ease}
+    #splash.go #spLogo #spBlocks{animation:spTint .8s ease 3.6s 1}
+    @keyframes spTint{0%,100%{fill:#f2f2ef}40%{fill:#8b5cf6}}
+    #spSweep{transform:translateX(0)}
+    #splash.go #spSweep{animation:spSweep 1.2s ease-in-out 2.4s 1 forwards}
+    @keyframes spSweep{from{transform:translateX(0)}to{transform:translateX(1100px)}}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    @media (prefers-reduced-motion:reduce){#splash.go #spBar::after{animation:none}}
 </style>
 </head>
 <body>
+<div id="splash" class="go-wait">
+  <svg id="spLogo" viewBox="0 0 803 155" role="img" aria-label="TURBO">
+    <defs>
+      <mask id="spMask" maskUnits="userSpaceOnUse" x="0" y="0" width="803" height="155">
+        <g fill="#fff">
+      <rect class="blk" x="0" y="0" width="142" height="50" style="--x:-192;--y:30;--r:-76;--d:0.5s"/>
+      <rect class="blk" x="257" y="0" width="1" height="154" style="--x:206;--y:177;--r:-48;--d:0.518s"/>
+      <rect class="blk" x="309" y="0" width="1" height="138" style="--x:-297;--y:245;--r:4;--d:0.536s"/>
+      <rect class="blk" x="334" y="0" width="131" height="33" style="--x:-47;--y:107;--r:19;--d:0.554s"/>
+      <rect class="blk" x="496" y="0" width="132" height="33" style="--x:-136;--y:-249;--r:-43;--d:0.572s"/>
+      <rect class="blk" x="675" y="0" width="113" height="34" style="--x:-43;--y:6;--r:23;--d:0.59s"/>
+      <rect class="blk" x="163" y="1" width="50" height="137" style="--x:132;--y:183;--r:61;--d:0.608s"/>
+      <rect class="blk" x="258" y="1" width="51" height="137" style="--x:-434;--y:13;--r:9;--d:0.626s"/>
+      <rect class="blk" x="465" y="16" width="11" height="67" style="--x:-293;--y:-242;--r:-44;--d:0.644s"/>
+      <rect class="blk" x="628" y="16" width="13" height="49" style="--x:-414;--y:11;--r:-31;--d:0.662s"/>
+      <rect class="blk" x="660" y="17" width="15" height="121" style="--x:198;--y:134;--r:47;--d:0.68s"/>
+      <rect class="blk" x="788" y="17" width="15" height="121" style="--x:158;--y:31;--r:35;--d:0.698s"/>
+      <rect class="blk" x="334" y="33" width="48" height="121" style="--x:-147;--y:80;--r:120;--d:0.716s"/>
+      <rect class="blk" x="387" y="33" width="78" height="1" style="--x:-403;--y:-106;--r:-8;--d:0.734s"/>
+      <rect class="blk" x="496" y="33" width="49" height="121" style="--x:-304;--y:222;--r:117;--d:0.752s"/>
+      <rect class="blk" x="587" y="33" width="41" height="55" style="--x:323;--y:146;--r:93;--d:0.77s"/>
+      <rect class="blk" x="425" y="34" width="40" height="49" style="--x:-288;--y:165;--r:-77;--d:0.788s"/>
+      <rect class="blk" x="675" y="34" width="35" height="120" style="--x:321;--y:-63;--r:112;--d:0.806s"/>
+      <rect class="blk" x="754" y="34" width="34" height="120" style="--x:208;--y:-72;--r:-15;--d:0.824s"/>
+      <rect class="blk" x="46" y="50" width="51" height="104" style="--x:-80;--y:178;--r:50;--d:0.842s"/>
+      <rect class="blk" x="547" y="63" width="3" height="25" style="--x:-133;--y:-10;--r:-38;--d:0.86s"/>
+      <rect class="blk" x="382" y="64" width="43" height="45" style="--x:-86;--y:239;--r:-43;--d:0.878s"/>
+      <rect class="blk" x="545" y="64" width="2" height="24" style="--x:305;--y:72;--r:35;--d:0.896s"/>
+      <rect class="blk" x="550" y="64" width="37" height="24" style="--x:339;--y:-181;--r:116;--d:0.914s"/>
+      <rect class="blk" x="628" y="80" width="13" height="57" style="--x:28;--y:84;--r:115;--d:0.932s"/>
+      <rect class="blk" x="425" y="83" width="39" height="11" style="--x:-417;--y:-223;--r:-42;--d:0.95s"/>
+      <rect class="blk" x="589" y="88" width="39" height="66" style="--x:278;--y:-57;--r:35;--d:0.968s"/>
+      <rect class="blk" x="425" y="94" width="21" height="60" style="--x:-96;--y:-151;--r:87;--d:0.986s"/>
+      <rect class="blk" x="446" y="108" width="30" height="46" style="--x:-43;--y:144;--r:51;--d:1.004s"/>
+      <rect class="blk" x="384" y="109" width="4" height="1" style="--x:79;--y:-255;--r:92;--d:1.022s"/>
+      <rect class="blk" x="389" y="109" width="11" height="1" style="--x:-465;--y:65;--r:34;--d:1.04s"/>
+      <rect class="blk" x="403" y="109" width="22" height="14" style="--x:470;--y:-14;--r:-76;--d:1.058s"/>
+      <rect class="blk" x="213" y="119" width="44" height="35" style="--x:-224;--y:-149;--r:-98;--d:1.076s"/>
+      <rect class="blk" x="710" y="119" width="44" height="35" style="--x:26;--y:247;--r:111;--d:1.094s"/>
+      <rect class="blk" x="545" y="120" width="44" height="34" style="--x:467;--y:10;--r:-52;--d:1.112s"/>
+      <rect class="blk" x="178" y="138" width="35" height="16" style="--x:128;--y:30;--r:14;--d:1.13s"/>
+      <rect class="blk" x="258" y="138" width="36" height="16" style="--x:-335;--y:9;--r:-55;--d:1.148s"/>
+        </g>
+      </mask>
+      <linearGradient id="spSheen" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#8b5cf6" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#c4b0ff" stop-opacity=".95"/>
+        <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <g id="spBlocks" fill="#f2f2ef">
+      <rect class="blk" x="0" y="0" width="142" height="50" style="--x:-192;--y:30;--r:-76;--d:0.5s"/>
+      <rect class="blk" x="257" y="0" width="1" height="154" style="--x:206;--y:177;--r:-48;--d:0.518s"/>
+      <rect class="blk" x="309" y="0" width="1" height="138" style="--x:-297;--y:245;--r:4;--d:0.536s"/>
+      <rect class="blk" x="334" y="0" width="131" height="33" style="--x:-47;--y:107;--r:19;--d:0.554s"/>
+      <rect class="blk" x="496" y="0" width="132" height="33" style="--x:-136;--y:-249;--r:-43;--d:0.572s"/>
+      <rect class="blk" x="675" y="0" width="113" height="34" style="--x:-43;--y:6;--r:23;--d:0.59s"/>
+      <rect class="blk" x="163" y="1" width="50" height="137" style="--x:132;--y:183;--r:61;--d:0.608s"/>
+      <rect class="blk" x="258" y="1" width="51" height="137" style="--x:-434;--y:13;--r:9;--d:0.626s"/>
+      <rect class="blk" x="465" y="16" width="11" height="67" style="--x:-293;--y:-242;--r:-44;--d:0.644s"/>
+      <rect class="blk" x="628" y="16" width="13" height="49" style="--x:-414;--y:11;--r:-31;--d:0.662s"/>
+      <rect class="blk" x="660" y="17" width="15" height="121" style="--x:198;--y:134;--r:47;--d:0.68s"/>
+      <rect class="blk" x="788" y="17" width="15" height="121" style="--x:158;--y:31;--r:35;--d:0.698s"/>
+      <rect class="blk" x="334" y="33" width="48" height="121" style="--x:-147;--y:80;--r:120;--d:0.716s"/>
+      <rect class="blk" x="387" y="33" width="78" height="1" style="--x:-403;--y:-106;--r:-8;--d:0.734s"/>
+      <rect class="blk" x="496" y="33" width="49" height="121" style="--x:-304;--y:222;--r:117;--d:0.752s"/>
+      <rect class="blk" x="587" y="33" width="41" height="55" style="--x:323;--y:146;--r:93;--d:0.77s"/>
+      <rect class="blk" x="425" y="34" width="40" height="49" style="--x:-288;--y:165;--r:-77;--d:0.788s"/>
+      <rect class="blk" x="675" y="34" width="35" height="120" style="--x:321;--y:-63;--r:112;--d:0.806s"/>
+      <rect class="blk" x="754" y="34" width="34" height="120" style="--x:208;--y:-72;--r:-15;--d:0.824s"/>
+      <rect class="blk" x="46" y="50" width="51" height="104" style="--x:-80;--y:178;--r:50;--d:0.842s"/>
+      <rect class="blk" x="547" y="63" width="3" height="25" style="--x:-133;--y:-10;--r:-38;--d:0.86s"/>
+      <rect class="blk" x="382" y="64" width="43" height="45" style="--x:-86;--y:239;--r:-43;--d:0.878s"/>
+      <rect class="blk" x="545" y="64" width="2" height="24" style="--x:305;--y:72;--r:35;--d:0.896s"/>
+      <rect class="blk" x="550" y="64" width="37" height="24" style="--x:339;--y:-181;--r:116;--d:0.914s"/>
+      <rect class="blk" x="628" y="80" width="13" height="57" style="--x:28;--y:84;--r:115;--d:0.932s"/>
+      <rect class="blk" x="425" y="83" width="39" height="11" style="--x:-417;--y:-223;--r:-42;--d:0.95s"/>
+      <rect class="blk" x="589" y="88" width="39" height="66" style="--x:278;--y:-57;--r:35;--d:0.968s"/>
+      <rect class="blk" x="425" y="94" width="21" height="60" style="--x:-96;--y:-151;--r:87;--d:0.986s"/>
+      <rect class="blk" x="446" y="108" width="30" height="46" style="--x:-43;--y:144;--r:51;--d:1.004s"/>
+      <rect class="blk" x="384" y="109" width="4" height="1" style="--x:79;--y:-255;--r:92;--d:1.022s"/>
+      <rect class="blk" x="389" y="109" width="11" height="1" style="--x:-465;--y:65;--r:34;--d:1.04s"/>
+      <rect class="blk" x="403" y="109" width="22" height="14" style="--x:470;--y:-14;--r:-76;--d:1.058s"/>
+      <rect class="blk" x="213" y="119" width="44" height="35" style="--x:-224;--y:-149;--r:-98;--d:1.076s"/>
+      <rect class="blk" x="710" y="119" width="44" height="35" style="--x:26;--y:247;--r:111;--d:1.094s"/>
+      <rect class="blk" x="545" y="120" width="44" height="34" style="--x:467;--y:10;--r:-52;--d:1.112s"/>
+      <rect class="blk" x="178" y="138" width="35" height="16" style="--x:128;--y:30;--r:14;--d:1.13s"/>
+      <rect class="blk" x="258" y="138" width="36" height="16" style="--x:-335;--y:9;--r:-55;--d:1.148s"/>
+    </g>
+    <g mask="url(#spMask)"><rect id="spSweep" x="-260" y="0" width="260" height="155" fill="url(#spSheen)"/></g>
+  </svg>
+  <p class="sr-only">TURBO</p>
+</div>
 <div class="window">
   <div class="titlebar" aria-hidden="true">
     <div class="dots"><i></i><i></i><i></i></div>
@@ -273,7 +385,7 @@ body.calm .step.on{animation:none}
 <script>
 (function(){
 var T={
-ru:{bug_t:"Нашли ошибку или есть вопрос?",bug_d:"Напишите мне в X: там я отвечаю на ошибки и вопросы о приложении.",bug_btn:"Написать в X",drop_t:"Добавить канал",drop_d:"Перетащите сюда файл .turbotv или выберите его на компьютере.",drop_zone:"Перетащите файл сюда или нажмите здесь",drop_pick:"Выбрать файл",verified:"Проверенный поставщик",w_title:"Добро пожаловать",w_text:"Настроим всё за минуту. Нажмите «Start», чтобы начать.",
+ru:{already_running:"TURBO уже запущен. Мы открыли уже открытое окно.",bug_t:"Нашли ошибку или есть вопрос?",bug_d:"Напишите мне в X: там я отвечаю на ошибки и вопросы о приложении.",bug_btn:"Написать в X",drop_t:"Добавить канал",drop_d:"Перетащите сюда файл .turbotv или выберите его на компьютере.",drop_zone:"Перетащите файл сюда или нажмите здесь",drop_pick:"Выбрать файл",verified:"Проверенный поставщик",w_title:"Добро пожаловать",w_text:"Настроим всё за минуту. Нажмите «Start», чтобы начать.",
 st_lang:"Язык",st_lang_d:"Выберите язык интерфейса. Его можно изменить позже в настройках.",
 st_acc:"Акцентный цвет",st_acc_d:"Этим цветом подсвечиваются выбранные элементы и фон.",
 st_size:"Размер текста",st_size_d:"Выберите размер, который удобно читать.",
@@ -296,7 +408,7 @@ or:"или",
 
 
 reset:"Сбросить данные и показать приветствие",reset_c:"Нажмите ещё раз для подтверждения",imp:"Импортировать канал",on_l:"Онлайн",off_l:"Офлайн",empty_t:"Каналов пока нет",empty_d:"Импортируйте файл .turbotv, чтобы добавить первый канал.",ex:"Попробовать пример канала",prev_t:"Добавить этот канал?",add:"Добавить",cancel:"Отмена",rm:"Удалить канал",l_prov:"Поставщик",l_chan:"Канал",l_src:"Трансляция",l_lic:"Лицензия",l_sig:"Подпись",unv:"Не проверена",e_pack:"Паки (.turbopack) в этой версии пока не поддерживаются.",e_size:"Файл больше 64 КиБ.",e_json:"Файл не является корректным JSON.",e_bad:"Это не корректный файл .turbotv",v_off:"Вы офлайн. Прямым эфирам нужен интернет.",v_stall:"Картинка остановилась, а звук идёт. Видеовывод этого компьютера не справился с потоком. Перезапустите программу: на Linux она уже использует безопасный режим вывода.",v_err:"Не удалось загрузить трансляцию. Возможно, она не работает, заблокирована в вашем регионе или ограничена поставщиком.",c_play:"Играть",c_pause:"Пауза",c_live:"В эфир",c_fs:"На весь экран",c_seek:"Перемотка",c_vol:"Громкость",c_lag:"Отставание",c_win:"окно перемотки",c_none:"Для этого потока перемотка недоступна",nav_about:"О программе",about_d:"Версия, обновления и сведения о проекте.",g_upd:"Проверять обновления при запуске",u_ver:"Версия",u_idle:"Нажмите кнопку, чтобы проверить обновления.",u_chk:"Проверяю…",u_none:"У вас последняя версия.",u_new:"Доступна версия {v}.",u_unav:"Сведения об обновлениях пока недоступны. Возможно, релизы ещё закрыты.",u_err:"Не удалось проверить обновления. Попробуйте позже.",u_off:"Вы офлайн.",u_check:"Проверить обновления",u_get:"Скачать обновление",u_notes:"Что нового",u_repo:"Репозиторий",u_cred:"Создано на Tauri и hls.js. Исходный код доступен по лицензии PolyForm Noncommercial 1.0.0.",u_pill:"Доступно обновление",u_install:"Установить обновление",u_inst:"Загрузка и установка… {p}%",u_done:"Обновление установлено. Приложение перезапускается.",store_s:"Каналы от доверенных поставщиков.",sync_ing:"синхронизация…",sync_ok:"синхронизировано",sync_off:"офлайн, синхронизация позже",sync_err:"ошибка синхронизации",nav_store:"Магазин",st_ph:"Поиск каналов",st_ref:"Обновить",st_load:"Загрузка…",st_off:"Для магазина нужен интернет.",st_off_c:"Нет интернета. Показан последний сохранённый список.",st_err:"Не удалось загрузить магазин. Попробуйте позже.",st_err_c:"Не удалось обновить магазин. Показан последний сохранённый список.",st_empty:"В магазине пока нет каналов.",st_none:"Ничего не найдено.",st_add:"Добавить",st_added:"Добавлено",k_official:"Официальный",k_community:"Сообщества",sig_official:"Из магазина, подтверждённый поставщик",sig_community:"Из магазина, поставщик сообщества (не подтверждён)",},
-en:{bug_t:"Found a bug or have a question?",bug_d:"Write to me on X: I answer bug reports and questions about the app.",bug_btn:"Write on X",drop_t:"Add a channel",drop_d:"Drop a .turbotv file here, or choose it from your computer.",drop_zone:"Drop the file here or click here",drop_pick:"Choose file",verified:"Verified provider",w_title:"Welcome",w_text:"Let’s set things up in a minute. Press “Start” to begin.",
+en:{already_running:"TURBO is already running. We brought its window to the front.",bug_t:"Found a bug or have a question?",bug_d:"Write to me on X: I answer bug reports and questions about the app.",bug_btn:"Write on X",drop_t:"Add a channel",drop_d:"Drop a .turbotv file here, or choose it from your computer.",drop_zone:"Drop the file here or click here",drop_pick:"Choose file",verified:"Verified provider",w_title:"Welcome",w_text:"Let’s set things up in a minute. Press “Start” to begin.",
 st_lang:"Language",st_lang_d:"Choose the interface language. You can change it later in Settings.",
 st_acc:"Accent color",st_acc_d:"This color highlights selected items and the background.",
 st_size:"Text size",st_size_d:"Choose a size that is comfortable to read.",
@@ -629,6 +741,11 @@ function stRender(){
     card.appendChild(b);g.appendChild(card)})}
 $("#stQ").addEventListener("input",stRender);
 $("#stRef").addEventListener("click",function(){ST.t=Date.now();stLoad()});
+window.addEventListener("turbo:already",function(){
+  if(done){try{gotoPage("home")}catch(e){}}
+  say("already_running");
+  clearTimeout(window.__runT);window.__runT=setTimeout(function(){say("")},6000);
+});
 var drag=false;
 function rng(){var s=$("#vid").seekable;if(!s||!s.length)return null;var a=s.start(0),b=s.end(s.length-1);return{a:a,b:b,w:b-a}}
 function ctl(){
@@ -663,6 +780,34 @@ if(done){Object.keys(views).forEach(function(k){views[k].classList.toggle("on",k
 refresh();
 if(done){placeInd();setTimeout(function(){dropIn($$(".nav").concat(contentEls()))},200)}else $("#start").focus({preventScroll:true});
 if(P.upd==="on")setTimeout(checkUpd,3000);
+})();
+
+/* Launch splash: the blocks settle, the logo pulses, a light sweep crosses it, then the app opens.
+   The soundtrack is optional: place splash.ogg next to index.html. If it is missing, nothing happens. */
+(function(){
+  var sp=document.getElementById("splash");if(!sp)return;
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var calm=document.body.classList.contains("calm");
+  function finish(){sp.classList.add("out");setTimeout(function(){sp.classList.add("gone");sp.setAttribute("aria-hidden","true");window.dispatchEvent(new Event("splash:done"))},420)}
+  if(reduce||calm){sp.classList.add("final");setTimeout(finish,800);return}
+  var track=null;
+  try{track=new Audio("splash.ogg");track.volume=0.9;track.addEventListener("error",function(){track=null})}catch(e){track=null}
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    sp.classList.remove("go-wait");sp.classList.add("go");
+    if(track){var p=track.play();if(p&&p.catch)p.catch(function(){})}
+  })});
+  setTimeout(finish,6000);
+})();
+
+/* A second launch does not open a new window: the running copy shows this message in the user's language. */
+(function(){
+  var tauri=window.__TAURI__;
+  if(!tauri||!tauri.event||!tauri.event.listen)return;
+  tauri.event.listen("app:already-running",function(){
+    var go=function(){window.dispatchEvent(new Event("turbo:already"))};
+    var sp=document.getElementById("splash");
+    if(sp&&!sp.classList.contains("gone")){window.addEventListener("splash:done",go,{once:true})}else go();
+  });
 })();
 </script>
 </body>

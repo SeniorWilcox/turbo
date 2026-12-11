@@ -1,6 +1,8 @@
 // Hides the extra console window on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use tauri::{Emitter, Manager};
+
 fn main() {
     // On Linux, WebKitGTK's GPU video path can freeze the picture (the sound keeps playing),
     // especially in virtual machines and with some drivers. Software compositing keeps the video
@@ -16,6 +18,17 @@ fn main() {
     }
 
     tauri::Builder::default()
+        // Must be the first plugin. A second launch hands over to the running copy and exits.
+        // The running copy brings its window forward and tells the page, which shows the message
+        // in the user's language.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.show();
+                let _ = window.set_focus();
+                let _ = window.emit("app:already-running", ());
+            }
+        }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init())
         .setup(|app| {
