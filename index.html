@@ -192,6 +192,12 @@ body.calm .step.on{animation:none}
     #spSweep{transform:translateX(0)}
     #splash.go #spSweep{animation:spSweep 1.2s ease-in-out 2.4s 1 forwards}
     @keyframes spSweep{from{transform:translateX(0)}to{transform:translateX(1100px)}}
+    #spBarWrap{margin-top:40px;width:min(340px,60vw);height:10px;background:#1c1c22;border-radius:0;overflow:hidden;opacity:0;transition:opacity .35s ease}
+    #splash.go #spBarWrap,#splash.final #spBarWrap{opacity:1;transition-delay:2.0s}
+    #spBar{height:100%;width:100%;background:#f2f2ef;transform:scaleX(0);transform-origin:left center;transition:transform .45s linear}
+    #spLoadT{margin:12px 0 0;color:#b9b9c4;font-size:14px;letter-spacing:.04em;min-height:1.4em;text-align:center}
+    #spLoadT.err{color:#ff9b9b}
+    body.eco .blob{display:none}
     .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     @media (prefers-reduced-motion:reduce){#splash.go #spBar::after{animation:none}}
 </style>
@@ -288,6 +294,8 @@ body.calm .step.on{animation:none}
     </g>
     <g mask="url(#spMask)"><rect id="spSweep" x="-260" y="0" width="260" height="155" fill="url(#spSheen)"/></g>
   </svg>
+  <div id="spBarWrap" aria-hidden="true"><div id="spBar"></div></div>
+  <p id="spLoadT" role="status" aria-live="polite"></p>
   <p class="sr-only">TURBO</p>
 </div>
 <div class="window">
@@ -372,6 +380,7 @@ body.calm .step.on{animation:none}
         <div id="pSettings" hidden>
           <div class="sgroup"><h3 data-i="g_lang"></h3><div class="grp" data-g="lang"></div></div>
           <div class="sgroup"><h3 data-i="g_accent"></h3><div class="grp" data-g="accent"></div></div>
+          <div class="sgroup"><h3 data-i="g_eco"></h3><div class="grp" data-g="eco"></div></div>
           <div class="sgroup"><h3 data-i="g_size"></h3><div class="grp" data-g="size"></div></div>
           <div class="sgroup"><h3 data-i="g_bg"></h3><div class="grp" data-g="bg"></div></div>
           <div class="sgroup"><h3 data-i="g_motion"></h3><div class="grp" data-g="motion"></div></div>
@@ -385,7 +394,7 @@ body.calm .step.on{animation:none}
 <script>
 (function(){
 var T={
-ru:{already_running:"TURBO уже запущен. Мы открыли уже открытое окно.",bug_t:"Нашли ошибку или есть вопрос?",bug_d:"Напишите мне в X: там я отвечаю на ошибки и вопросы о приложении.",bug_btn:"Написать в X",drop_t:"Добавить канал",drop_d:"Перетащите сюда файл .turbotv или выберите его на компьютере.",drop_zone:"Перетащите файл сюда или нажмите здесь",drop_pick:"Выбрать файл",verified:"Проверенный поставщик",w_title:"Добро пожаловать",w_text:"Настроим всё за минуту. Нажмите «Start», чтобы начать.",
+ru:{g_eco:"Экономный режим",eco_off:"Выключен",eco_on:"Включён: меньше памяти, видео до 720p, без фона",load_t:"Загрузка...",load_slow:"Запуск занимает больше времени, чем обычно.",load_fail:"Не удалось проверить файлы программы. Переустановите TURBO.",already_running:"TURBO уже запущен. Мы открыли уже открытое окно.",bug_t:"Нашли ошибку или есть вопрос?",bug_d:"Напишите мне в X: там я отвечаю на ошибки и вопросы о приложении.",bug_btn:"Написать в X",drop_t:"Добавить канал",drop_d:"Перетащите сюда файл .turbotv или выберите его на компьютере.",drop_zone:"Перетащите файл сюда или нажмите здесь",drop_pick:"Выбрать файл",verified:"Проверенный поставщик",w_title:"Добро пожаловать",w_text:"Настроим всё за минуту. Нажмите «Start», чтобы начать.",
 st_lang:"Язык",st_lang_d:"Выберите язык интерфейса. Его можно изменить позже в настройках.",
 st_acc:"Акцентный цвет",st_acc_d:"Этим цветом подсвечиваются выбранные элементы и фон.",
 st_size:"Размер текста",st_size_d:"Выберите размер, который удобно читать.",
@@ -408,7 +417,7 @@ or:"или",
 
 
 reset:"Сбросить данные и показать приветствие",reset_c:"Нажмите ещё раз для подтверждения",imp:"Импортировать канал",on_l:"Онлайн",off_l:"Офлайн",empty_t:"Каналов пока нет",empty_d:"Импортируйте файл .turbotv, чтобы добавить первый канал.",ex:"Попробовать пример канала",prev_t:"Добавить этот канал?",add:"Добавить",cancel:"Отмена",rm:"Удалить канал",l_prov:"Поставщик",l_chan:"Канал",l_src:"Трансляция",l_lic:"Лицензия",l_sig:"Подпись",unv:"Не проверена",e_pack:"Паки (.turbopack) в этой версии пока не поддерживаются.",e_size:"Файл больше 64 КиБ.",e_json:"Файл не является корректным JSON.",e_bad:"Это не корректный файл .turbotv",v_off:"Вы офлайн. Прямым эфирам нужен интернет.",v_stall:"Картинка остановилась, а звук идёт. Видеовывод этого компьютера не справился с потоком. Перезапустите программу: на Linux она уже использует безопасный режим вывода.",v_err:"Не удалось загрузить трансляцию. Возможно, она не работает, заблокирована в вашем регионе или ограничена поставщиком.",c_play:"Играть",c_pause:"Пауза",c_live:"В эфир",c_fs:"На весь экран",c_seek:"Перемотка",c_vol:"Громкость",c_lag:"Отставание",c_win:"окно перемотки",c_none:"Для этого потока перемотка недоступна",nav_about:"О программе",about_d:"Версия, обновления и сведения о проекте.",g_upd:"Проверять обновления при запуске",u_ver:"Версия",u_idle:"Нажмите кнопку, чтобы проверить обновления.",u_chk:"Проверяю…",u_none:"У вас последняя версия.",u_new:"Доступна версия {v}.",u_unav:"Сведения об обновлениях пока недоступны. Возможно, релизы ещё закрыты.",u_err:"Не удалось проверить обновления. Попробуйте позже.",u_off:"Вы офлайн.",u_check:"Проверить обновления",u_get:"Скачать обновление",u_notes:"Что нового",u_repo:"Репозиторий",u_cred:"Создано на Tauri и hls.js. Исходный код доступен по лицензии PolyForm Noncommercial 1.0.0.",u_pill:"Доступно обновление",u_install:"Установить обновление",u_inst:"Загрузка и установка… {p}%",u_done:"Обновление установлено. Приложение перезапускается.",store_s:"Каналы от доверенных поставщиков.",sync_ing:"синхронизация…",sync_ok:"синхронизировано",sync_off:"офлайн, синхронизация позже",sync_err:"ошибка синхронизации",nav_store:"Магазин",st_ph:"Поиск каналов",st_ref:"Обновить",st_load:"Загрузка…",st_off:"Для магазина нужен интернет.",st_off_c:"Нет интернета. Показан последний сохранённый список.",st_err:"Не удалось загрузить магазин. Попробуйте позже.",st_err_c:"Не удалось обновить магазин. Показан последний сохранённый список.",st_empty:"В магазине пока нет каналов.",st_none:"Ничего не найдено.",st_add:"Добавить",st_added:"Добавлено",k_official:"Официальный",k_community:"Сообщества",sig_official:"Из магазина, подтверждённый поставщик",sig_community:"Из магазина, поставщик сообщества (не подтверждён)",},
-en:{already_running:"TURBO is already running. We brought its window to the front.",bug_t:"Found a bug or have a question?",bug_d:"Write to me on X: I answer bug reports and questions about the app.",bug_btn:"Write on X",drop_t:"Add a channel",drop_d:"Drop a .turbotv file here, or choose it from your computer.",drop_zone:"Drop the file here or click here",drop_pick:"Choose file",verified:"Verified provider",w_title:"Welcome",w_text:"Let’s set things up in a minute. Press “Start” to begin.",
+en:{g_eco:"Power saving mode",eco_off:"Off",eco_on:"On: less memory, video up to 720p, no background",load_t:"Loading...",load_slow:"Startup is taking longer than usual.",load_fail:"The program files could not be verified. Please reinstall TURBO.",already_running:"TURBO is already running. We brought its window to the front.",bug_t:"Found a bug or have a question?",bug_d:"Write to me on X: I answer bug reports and questions about the app.",bug_btn:"Write on X",drop_t:"Add a channel",drop_d:"Drop a .turbotv file here, or choose it from your computer.",drop_zone:"Drop the file here or click here",drop_pick:"Choose file",verified:"Verified provider",w_title:"Welcome",w_text:"Let’s set things up in a minute. Press “Start” to begin.",
 st_lang:"Language",st_lang_d:"Choose the interface language. You can change it later in Settings.",
 st_acc:"Accent color",st_acc_d:"This color highlights selected items and the background.",
 st_size:"Text size",st_size_d:"Choose a size that is comfortable to read.",
@@ -443,9 +452,10 @@ lang:{label:"g_lang",o:[["ru","Русский"],["en","English"]],raw:1},
 accent:{label:"g_accent",o:[["purple","a_purple"],["blue","a_blue"],["orange","a_orange"],["red","a_red"],["green","a_green"]],sw:1},
 size:{label:"g_size",o:[["16px","s1"],["18px","s2"],["22px","s3"]]},
 upd:{label:"g_upd",o:[["on","on"],["off","off"]]},
+eco:{label:"g_eco",o:[["off","eco_off"],["on","eco_on"]]},
 bg:{label:"g_bg",o:[["on","on"],["off","off"]]},
 motion:{label:"g_motion",o:[["on","on"],["off","off"]]}};
-var P={upd:"on",lang:"en",accent:"purple",size:"18px",bg:"on",motion:"on"};
+var P={eco:"off",upd:"on",lang:"en",accent:"purple",size:"18px",bg:"on",motion:"on"};
 var page="home",cur=0,msgKey="",done=false,KEY="appshell:v1";
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 var stage=$("#stage"),views={welcome:$("#welcome"),setup:$("#setup"),home:$("#home")};
@@ -475,7 +485,7 @@ function applyPrefs(){
   st.setProperty("--fs",P.size);
   document.documentElement.lang=P.lang;
   document.body.classList.toggle("nodrift",P.bg==="off");
-  document.body.classList.toggle("calm",P.motion==="off");
+  document.body.classList.toggle("calm",P.motion==="off");document.body.classList.toggle("eco",P.eco==="on");
 }
 function renderText(){
   $$("[data-i]").forEach(function(e){e.textContent=t(e.getAttribute("data-i"))});
@@ -549,7 +559,7 @@ function load(){try{
   if(T[p.lang])P.lang=p.lang;
   if(ACC[p.accent])P.accent=p.accent;
   if(["16px","18px","22px"].indexOf(p.size)>-1)P.size=p.size;
-  if(p.bg==="on"||p.bg==="off")P.bg=p.bg;if(p.upd==="on"||p.upd==="off")P.upd=p.upd;
+  if(p.bg==="on"||p.bg==="off")P.bg=p.bg;if(p.eco==="on"||p.eco==="off")P.eco=p.eco;if(p.upd==="on"||p.upd==="off")P.upd=p.upd;
   if(p.motion==="on"||p.motion==="off")P.motion=p.motion;
   done=d.done===true;
 }catch(e){}}
@@ -619,7 +629,7 @@ function start(c){
   var v=$("#vid"),st=$("#vStat"),u=c.source.url;stop();st.textContent="";retries=0;
   if(!navigator.onLine){st.textContent=t("v_off");return}
   v.onerror=function(){st.textContent=t("v_err")};
-  if(window.Hls&&Hls.isSupported()){hls=new Hls({maxLiveSyncPlaybackRate:1.05,backBufferLength:60});hls.on(Hls.Events.ERROR,function(e,x){if(x.fatal){st.textContent=t("v_err")+" ["+x.type+" / "+x.details+"]"}});hls.loadSource(u);hls.attachMedia(v)}
+  if(window.Hls&&Hls.isSupported()){hls=new Hls({maxLiveSyncPlaybackRate:1.05,backBufferLength:(P.eco==="on"?15:60)});hls.on(Hls.Events.MANIFEST_PARSED,function(){if(P.eco==="on"){var idx=-1;hls.levels.forEach(function(l,k){if(l.height&&l.height<=720)idx=k});if(idx>=0)hls.autoLevelCapping=idx}});hls.on(Hls.Events.ERROR,function(e,x){if(x.fatal){st.textContent=t("v_err")+" ["+x.type+" / "+x.details+"]"}});hls.loadSource(u);hls.attachMedia(v)}
   else if(v.canPlayType("application/vnd.apple.mpegurl"))v.src=u;
   else{st.textContent=t("v_err");return}
   v.addEventListener("playing",function once(){v.removeEventListener("playing",once);watchPlayback(v,st)});
@@ -782,32 +792,58 @@ if(done){placeInd();setTimeout(function(){dropIn($$(".nav").concat(contentEls())
 if(P.upd==="on")setTimeout(checkUpd,3000);
 })();
 
-/* Launch splash: the blocks settle, the logo pulses, a light sweep crosses it, then the app opens.
-   The soundtrack is optional: place splash.ogg next to index.html. If it is missing, nothing happens. */
+
+/* Launch sequence. The bar moves only when a real step finishes:
+   1 settings read, 2 integrity check of the program files, 3 player ready, 4 interface ready.
+   The soundtrack is optional: splash.ogg next to index.html. */
 (function(){
   var sp=document.getElementById("splash");if(!sp)return;
+  var bar=document.getElementById("spBar"),msg=document.getElementById("spLoadT");
   var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var calm=document.body.classList.contains("calm");
-  function finish(){sp.classList.add("out");setTimeout(function(){sp.classList.add("gone");sp.setAttribute("aria-hidden","true");window.dispatchEvent(new Event("splash:done"))},420)}
-  if(reduce||calm){sp.classList.add("final");setTimeout(finish,800);return}
-  var track=null;
-  try{track=new Audio("splash.ogg");track.volume=0.9;track.addEventListener("error",function(){track=null})}catch(e){track=null}
-  requestAnimationFrame(function(){requestAnimationFrame(function(){
-    sp.classList.remove("go-wait");sp.classList.add("go");
-    if(track){var p=track.play();if(p&&p.catch)p.catch(function(){})}
+  var steps=4,doneSteps=0,t0=Date.now(),finished=false,failed=false,slowT=null;
+  var SM={ru:{load_t:"Загрузка...",load_slow:"Запуск занимает больше времени, чем обычно.",load_fail:"Не удалось проверить файлы программы. Переустановите TURBO."},
+          en:{load_t:"Loading...",load_slow:"Startup is taking longer than usual.",load_fail:"The program files could not be verified. Please reinstall TURBO."}};
+  function setMsg(k,err){var L=SM[document.documentElement.lang==="ru"?"ru":"en"];msg.textContent=L[k]||"";msg.className=err?"err":""}
+  function progress(){bar.style.transform="scaleX("+Math.min(1,doneSteps/steps)+")"}
+  function step(){if(failed)return;doneSteps++;progress();maybeFinish()}
+  function finish(){
+    if(finished)return;finished=true;
+    sp.classList.add("out");
+    setTimeout(function(){sp.classList.add("gone");sp.setAttribute("aria-hidden","true");window.dispatchEvent(new Event("splash:done"))},420);
+  }
+  function maybeFinish(){
+    if(failed||finished||doneSteps<steps)return;
+    var wait=Math.max(0,(reduce||calm?800:5000)-(Date.now()-t0));
+    setTimeout(finish,wait);
+  }
+  function fail(k){failed=true;setMsg(k,true);clearTimeout(slowT)}
+  setMsg("load_t");
+  if(reduce||calm)sp.classList.add("final");
+  requestAnimationFrame(function(){requestAnimationFrame(function(){sp.classList.remove("go-wait");sp.classList.add("go");
+    var track=null;try{track=new Audio("splash.ogg");track.volume=0.9;track.addEventListener("error",function(){track=null})}catch(e){}
+    if(track&&!reduce&&!calm){var p=track.play();if(p&&p.catch)p.catch(function(){})}
   })});
-  setTimeout(finish,6000);
-})();
+  slowT=setTimeout(function(){if(!finished&&!failed)setMsg("load_slow",false)},15000);
 
-/* A second launch does not open a new window: the running copy shows this message in the user's language. */
-(function(){
-  var tauri=window.__TAURI__;
-  if(!tauri||!tauri.event||!tauri.event.listen)return;
-  tauri.event.listen("app:already-running",function(){
-    var go=function(){window.dispatchEvent(new Event("turbo:already"))};
-    var sp=document.getElementById("splash");
-    if(sp&&!sp.classList.contains("gone")){window.addEventListener("splash:done",go,{once:true})}else go();
-  });
+  /* 1 */ step();
+  /* 2 integrity */
+  var sub=window.crypto&&window.crypto.subtle;
+  function b64(buf){var a=new Uint8Array(buf),s="";for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
+  if(!sub){step()}else{
+    fetch("integrity.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(m){
+      var names=Object.keys(m.files||{});
+      return Promise.all(names.map(function(n){
+        return fetch(n,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(buf){
+          return sub.digest("SHA-256",buf)}).then(function(d){
+          if(b64(d)!==m.files[n])throw 0})}));
+    }).then(function(){step()},function(){fail("load_fail")});
+  }
+  /* 3 player */
+  var tries=0;(function waitHls(){
+    if((window.Hls&&Hls.isSupported())||tries>50){step();return}tries++;setTimeout(waitHls,100)})();
+  /* 4 interface */
+  setTimeout(step,300);
 })();
 </script>
 </body>

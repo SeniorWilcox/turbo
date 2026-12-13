@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "TURBO",
-  "version": "0.1.9",
+  "version": "0.1.0",
   "identifier": "dev.turbo.player",
   "build": {
     "beforeBuildCommand": "node scripts/prepare.mjs",
@@ -14,7 +14,8 @@
         "width": 1100,
         "height": 760,
         "minWidth": 700,
-        "minHeight": 560
+        "minHeight": 560,
+        "dragDropEnabled": false
       }
     ],
     "security": {
@@ -26,8 +27,7 @@
     "active": true,
     "targets": [
       "nsis",
-      "deb",
-      "appimage"
+      "deb"
     ],
     "category": "Video",
     "shortDescription": "Calm TV viewing",
@@ -42,9 +42,9 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDdEMjk4MTIxNDM5NDZGRDcKUldUWGI1UkRJWUVwZmNBZWFrMjRrb0REZVVKd2hmSDIzUXB2UGhjcTkrOUhhOGwxU2NUSjRFcFgK",
+      "pubkey": "REPLACE_WITH_PUBLIC_KEY",
       "endpoints": [
-        "https://github.com/SeniorWilcox/turbo/releases/latest/download/latest.json"
+        "https://github.com/NEXUS-Labs-Global/turbo/releases/latest/download/latest.json"
       ]
     }
   }
