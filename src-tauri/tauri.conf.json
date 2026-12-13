@@ -11,11 +11,12 @@
     "windows": [
       {
         "title": "TURBO",
-        "width": 1100,
-        "height": 760,
+        "width": 1280,
+        "height": 820,
         "minWidth": 700,
         "minHeight": 560,
-        "dragDropEnabled": false
+        "dragDropEnabled": false,
+        "maximized": true
       }
     ],
     "security": {
