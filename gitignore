@@ -1,16 +1,84 @@
-# OS files
-.DS_Store
-Thumbs.db
+# ---------------------------------------------------------------
+# TURBO repository. Keep this file: it stops secrets, builds and
+# private files from ever reaching GitHub.
+# ---------------------------------------------------------------
 
-# Editors
-.vscode/
-.idea/
+# --- Secrets and keys (never commit) ---
+*.key
+*.key.pub
+*.pem
+*.p12
+*.pfx
+.tauri/
+.env
+.env.*
+*.secret
+secrets.*
 
-# Dependencies and build output (for when the project grows)
+# --- Private channel files (real streams, not approved for publishing) ---
+examples/current-time.turbotv
+examples/*-private.turbotv
+*-private.turbotv
+
+# --- Archives and copies made for sharing ---
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+turbo-*.zip
+
+# --- Build outputs (created by the build, never committed) ---
 node_modules/
 dist/
 build/
+src/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/icons/
+src-tauri/WixTools/
+*.AppImage
+*.AppImage.tar.gz
+*.deb
+*.rpm
+*.exe
+*.msi
+*.dmg
+*.app
+*.sig
+*.msix
 
-# Local environment files and secrets
-.env
-.env.*
+# --- Logs and test output ---
+*.log
+*log*.txt
+test-log*.txt
+turbo-log*.txt
+gst-log*.txt
+vlc.log
+*.tmp
+*.bak
+*.orig
+
+# --- Media made outside the project (licences must be checked first) ---
+*.mp3
+*.wav
+*.flac
+*.mp4
+*.mkv
+*.m4a
+# splash.ogg is kept on purpose: it is the launch soundtrack.
+
+# --- Operating system and editors ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Local preview and experiments ---
+preview/
+scratch/
+tmp/
