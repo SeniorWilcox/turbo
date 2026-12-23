@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <img src="assets/made-with-ai-badge@2x.png" alt="Made with Artificial Intelligence" height="48">
+</p>
+
+<p align="center">
   <strong>A calm desktop app for watching official live TV streams.</strong><br>
   Large text, high contrast, no autoplay, no recommendations.
 </p>
