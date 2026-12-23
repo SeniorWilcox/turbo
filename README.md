@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/made-with-ai-badge@2x.png" alt="Made with Artificial Intelligence" height="150">
+  <img src="assets/made-with-ai-badge@2x.png" alt="Made with Artificial Intelligence" height="120">
 </p>
 
 <p align="center">
