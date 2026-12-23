@@ -3,13 +3,13 @@
 </p>
 
 <p align="center">
-  <img src="assets/made-with-ai-badge@2x.png" alt="Made with Artificial Intelligence" height="48">
+  <img src="assets/made-with-ai-badge@2x.png" alt="Made with Artificial Intelligence" height="150">
 </p>
 
 <p align="center">
-  <a href="https://www.patreon.com/SeniorWilcox"><img src="assets/SeniorWilcox_Patreon.png" alt="Patreon: @SeniorWilcox" height="40"></a>
-  &nbsp;
-  <a href="https://x.com/SeniorWilcox"><img src="assets/SeniorWilcox_X.png" alt="X: @SeniorWilcox" height="40"></a>
+  <a href="https://www.patreon.com/SeniorWilcox"><img src="assets/SeniorWilcox_Patreon.png" alt="Patreon: @SeniorWilcox" height="170"></a>
+  &nbsp;&nbsp;
+  <a href="https://x.com/SeniorWilcox"><img src="assets/SeniorWilcox_X.png" alt="X: @SeniorWilcox" height="170"></a>
 </p>
 
 <p align="center">
