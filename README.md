@@ -7,6 +7,12 @@
 </p>
 
 <p align="center">
+  <a href="https://www.patreon.com/SeniorWilcox"><img src="assets/SeniorWilcox_Patreon.png" alt="Patreon: @SeniorWilcox" height="40"></a>
+  &nbsp;
+  <a href="https://x.com/SeniorWilcox"><img src="assets/SeniorWilcox_X.png" alt="X: @SeniorWilcox" height="40"></a>
+</p>
+
+<p align="center">
   <strong>A calm desktop app for watching official live TV streams.</strong><br>
   Large text, high contrast, no autoplay, no recommendations.
 </p>
