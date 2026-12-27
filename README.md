@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="https://www.patreon.com/SeniorWilcox"><img src="assets/SeniorWilcox_Patreon.png" alt="Patreon: @SeniorWilcox" height="170"></a>
+  <a href="https://www.patreon.com/SeniorWilcox"><img src="assets/SeniorWilcox_Patreon.png" alt="Patreon: @SeniorWilcox" height="200"></a>
   &nbsp;&nbsp;
-  <a href="https://x.com/SeniorWilcox"><img src="assets/SeniorWilcox_X.png" alt="X: @SeniorWilcox" height="170"></a>
+  <a href="https://x.com/SeniorWilcox"><img src="assets/SeniorWilcox_X.png" alt="X: @SeniorWilcox" height="200"></a>
 </p>
 
 <p align="center">
@@ -111,14 +111,6 @@ The desktop app is built with [Tauri 2](https://v2.tauri.app/). The steps are in
 - [ ] Code signing for Windows and Linux packages
 - [ ] Mac version
 - [ ] Beta testing with volunteers
-
-## License
-
-The source code is available under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) (see [LICENSE](LICENSE)). You may use, study and modify it for personal and other noncommercial purposes. Commercial use needs separate permission from the author.
-
-This is **source-available** software, not open source in the sense of the Open Source Definition.
-
-The TURBO name and logo are not covered by this license. All rights reserved.
 
 <p align="center">
   <strong>TURBO by SeniorWilcox</strong><br>
