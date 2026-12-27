@@ -680,7 +680,9 @@ function renderHome(){
   if(cur){$("#pTit").textContent=cur.channel.name;var pl=$("#pLogo");pl.innerHTML="";pl.appendChild(logoEl(cur));$("#pInfo").textContent=cur.provider.name+(cur.license.holder!==cur.provider.name?", "+cur.license.holder:"")}
 }
 $("#hImp").addEventListener("click",openDrop);
-$("#sideToggle").addEventListener("click",function(){P.side=P.side==="rail"?"open":"rail";refresh();save()});
+$("#sideToggle").addEventListener("click",function(){P.side=P.side==="rail"?"open":"rail";refresh();save();placeInd();setTimeout(placeInd,320);setTimeout(placeInd,620)});
+if(window.ResizeObserver){new ResizeObserver(function(){placeInd()}).observe(document.querySelector(".sidebar"))}
+window.addEventListener("resize",placeInd);
 function readImport(f){
   if(!f)return;
   if(/\.turbopack$/i.test(f.name)){closeDrop();return say("e_pack")}
