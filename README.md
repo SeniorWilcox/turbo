@@ -123,3 +123,14 @@ The source code is available under the [PolyForm Noncommercial License 1.0.0](ht
 This is **source-available** software, not open source in the sense of the Open Source Definition.
 
 The TURBO name and logo are not covered by this license. All rights reserved.
+
+<p align="center">
+  <strong>TURBO by SeniorWilcox</strong><br>
+  Copyright © 2026 SeniorWilcox. Source-available under the
+  <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial License 1.0.0</a>.<br>
+  The TURBO name and logo are not covered by this license.
+</p>
+
+<p align="center">
+  <img src="assets/made-with-ai-badge@2x.png" alt="Made with Artificial Intelligence" height="48">
+</p>
