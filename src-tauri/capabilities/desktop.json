@@ -1,9 +1,14 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
-  "identifier": "default",
-  "description": "Default permissions for the main window",
+  "identifier": "desktop",
+  "description": "Desktop: updates, restart and events",
   "windows": [
     "main"
+  ],
+  "platforms": [
+    "linux",
+    "windows",
+    "macOS"
   ],
   "permissions": [
     "opener:default",
