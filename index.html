@@ -221,6 +221,23 @@ body.calm .step.on{animation:none}
     .sidebar.rail .nav span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     .sidebar.rail .nav .dot{position:absolute;top:8px;right:14px}
     @media (max-width:700px){.sidebar{width:76px}.sidebar .logo{display:none}.sidebar .railmark{display:flex}.sidebar .side-toggle{display:none}.sidebar .nav{justify-content:center;padding:12px 0}.sidebar .nav span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+
+    @media (max-width:700px){
+      .side-toggle{display:none!important}
+      .window{padding-top:env(safe-area-inset-top,0px)}
+      .sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%!important;height:auto;flex-direction:row;justify-content:space-around;align-items:stretch;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--line);background:rgba(11,11,13,.96);z-index:20;transition:none}
+      .sidebar .logo,.sidebar .railmark{display:none!important}
+      .sidebar .nav{flex:1;min-height:56px;justify-content:center;padding:8px 0;width:auto;position:relative}
+      .sidebar .nav span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+      .sidebar .nav-ic{width:24px;height:24px}
+      .main{padding-bottom:96px}
+      .wlang .grp{flex-wrap:wrap;justify-content:center;gap:8px}
+      .wlang .opt{padding:8px 12px;font-size:.9em}
+      .logo{width:min(300px,62%);margin-bottom:24px}
+      .ind{display:none}
+      .sidebar .nav[aria-current="page"]{color:#fff;background:rgba(var(--rgb),.22);border-radius:14px}
+      .sidebar .nav[aria-current="page"] .nav-ic{stroke:var(--light,#c4b0ff)}
+    }
 </style>
 </head>
 <body>
@@ -857,7 +874,9 @@ if(P.upd==="on")setTimeout(checkUpd,3000);
   /* 2 integrity */
   var sub=window.crypto&&window.crypto.subtle;
   function b64(buf){var a=new Uint8Array(buf),s="";for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
-  if(!sub){step()}else{
+  /* The integrity manifest is written only by the app build (scripts/prepare.mjs). In a normal browser there is nothing to check. */
+  var inApp=!!window.__TAURI__;
+  if(!sub||!inApp){step()}else{
     fetch("integrity.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(m){
       var names=Object.keys(m.files||{});
       return Promise.all(names.map(function(n){
