@@ -439,9 +439,9 @@ body.calm .step.on{animation:none}
           <p class="err" id="hMsg" role="alert"></p>
           <div class="card prev" id="hPrev" hidden><h3 data-i="prev_t"></h3><div id="hPrevBody"></div><div class="rowb" style="margin:14px 0 0"><button class="btn" id="hAdd" data-i="add"></button><button class="btn ghost" id="hCancel" data-i="cancel"></button></div></div>
           <div id="hList"><div class="card" id="hEmpty" style="margin-bottom:16px"><h3 data-i="empty_t"></h3><span data-i="empty_d"></span><div class="rowb" style="margin:14px 0 0"><button class="btn ghost" id="hEx" data-i="ex"></button></div></div><div class="grid" id="hGrid"></div></div>
-          <div id="hPlay" hidden><div class="rowb"><button class="btn ghost" id="pBack" data-i="back" style="display:none"></button><button class="btn ghost" id="pRm" data-i="rm"></button></div><div class="rowb" style="align-items:center;margin-bottom:8px"><span id="pLogo"></span><h2 id="pTit" style="margin:0"></h2></div><p id="pInfo"></p><div class="pl yt" id="yt">
+          <div id="hPlay" hidden><div class="rowb"><button class="btn ghost" id="pBack" data-i="back"></button><button class="btn ghost" id="pRm" data-i="rm"></button></div><div class="rowb" style="align-items:center;margin-bottom:8px"><span id="pLogo"></span><h2 id="pTit" style="margin:0"></h2></div><p id="pInfo"></p><div class="pl yt" id="yt">
 <video id="vid" playsinline></video>
-<div class="yt-top"><button class="yt-btn" id="ytBack" type="button" aria-label="Назад" data-i="back">&#8592;</button><div class="yt-title"><b id="ytName"></b><span id="ytProv"></span></div></div>
+<div class="yt-top"><div class="yt-title"><b id="ytName"></b><span id="ytProv"></span></div></div>
 <div class="yt-bottom">
 <input type="range" id="cSeek" class="yt-seek" min="0" max="1000" value="1000" aria-label="Перемотка">
 <div class="yt-row">
@@ -728,7 +728,7 @@ function start(c){
   var v=$("#vid"),st=$("#vStat"),u=c.source.url;stop();st.textContent="";retries=0;
   if(!navigator.onLine){st.textContent=t("v_off");return}
   v.onerror=function(){st.textContent=t("v_err")};
-  if(window.Hls&&Hls.isSupported()){hls=new Hls({maxLiveSyncPlaybackRate:1.05,backBufferLength:(P.eco==="on"?15:60)});hls.on(Hls.Events.MANIFEST_PARSED,function(){if(P.eco==="on"){var idx=-1;hls.levels.forEach(function(l,k){if(l.height&&l.height<=720)idx=k});if(idx>=0)hls.autoLevelCapping=idx}});hls.on(Hls.Events.ERROR,function(e,x){if(x.fatal){st.textContent=t("v_err")+" ["+x.type+" / "+x.details+"]"}});hls.on(Hls.Events.MANIFEST_PARSED,function(){buildQual();buildSpeed()});hls.loadSource(u);hls.attachMedia(v)}
+  if(window.Hls&&Hls.isSupported()){hls=new Hls({maxLiveSyncPlaybackRate:1,backBufferLength:(P.eco==="on"?15:60)});hls.on(Hls.Events.MANIFEST_PARSED,function(){if(P.eco==="on"){var idx=-1;hls.levels.forEach(function(l,k){if(l.height&&l.height<=720)idx=k});if(idx>=0)hls.autoLevelCapping=idx}});hls.on(Hls.Events.ERROR,function(e,x){if(x.fatal){st.textContent=t("v_err")+" ["+x.type+" / "+x.details+"]"}});hls.on(Hls.Events.MANIFEST_PARSED,function(){buildQual();buildSpeed()});hls.loadSource(u);hls.attachMedia(v)}
   else if(v.canPlayType("application/vnd.apple.mpegurl"))v.src=u;
   else{st.textContent=t("v_err");return}
   v.addEventListener("playing",function once(){v.removeEventListener("playing",once);watchPlayback(v,st)});
@@ -891,6 +891,14 @@ function buildSpeed(){
     b.setAttribute("aria-checked",String($("#vid").playbackRate===sp));
     b.onclick=function(){$("#vid").playbackRate=sp;buildSpeed()};box.appendChild(b)});
 }
+var swT=null;
+function checkAfterSwitch(){
+  clearTimeout(swT);var v=$("#vid");var t0=v.currentTime;
+  swT=setTimeout(function(){
+    if(!hls||v.paused||v.ended)return;
+    if(Math.abs(v.currentTime-t0)<0.2){try{hls.stopLoad();hls.startLoad(-1)}catch(e){}}
+  },6000);
+}
 function buildQual(){
   var box=$("#cQual");box.innerHTML="";if(!hls)return;
   var cap=(P.eco==="on")?720:99999,seen={},items=[];
@@ -899,7 +907,7 @@ function buildQual(){
   function pick(idx,label){
     var b=el("button","yt-item",label);b.setAttribute("role","menuitemradio");
     b.setAttribute("aria-checked",String(idx===-1?hls.autoLevelEnabled:hls.currentLevel===idx));
-    b.onclick=function(){hls.currentLevel=idx;buildQual()};box.appendChild(b)}
+    b.onclick=function(){if(idx===-1){hls.currentLevel=-1}else{hls.nextLevel=idx}buildQual();checkAfterSwitch()};box.appendChild(b)}
   pick(-1,t("c_auto"));
   items.forEach(function(it){pick(it.k,it.h+"p")});
   var lab=box.previousElementSibling;if(lab)lab.hidden=!box.children.length;
@@ -913,7 +921,6 @@ $("#cMenu").addEventListener("click",function(e){e.stopPropagation()});
 document.addEventListener("click",function(e){if(menuOpen&&!$("#cMenu").contains(e.target)&&e.target!==$("#cMore"))openMenu(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&menuOpen)openMenu(false)});
 $("#cMenuLive").addEventListener("click",function(){$("#cLive").click();openMenu(false)});
-$("#ytBack").addEventListener("click",function(){$("#pBack").click()});
 document.addEventListener("keydown",function(e){
   var tg=e.target&&e.target.tagName;
   if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;
