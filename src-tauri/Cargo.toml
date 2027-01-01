@@ -1,6 +1,6 @@
 [package]
 name = "turbo"
-version = "0.2.8"
+version = "0.2.9"
 description = "TURBO: calm TV viewing"
 edition = "2021"
 
