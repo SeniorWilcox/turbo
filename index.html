@@ -455,7 +455,7 @@ body.calm .step.on{animation:none}
 <button class="yt-btn" id="cMore" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Ещё">&#8942;</button>
 </div>
 </div>
-</div>
+
 <div class="yt-menu" id="cMenu" role="menu" hidden>
 <div class="yt-sec" data-i="c_quality"></div><div id="cQual"></div>
 <div class="yt-sec" data-i="c_speed"></div><div id="cSpeed"></div>
@@ -625,7 +625,7 @@ $("#start").addEventListener("click",function(){cur=0;refresh();show("setup")});
 next.addEventListener("click",function(){if(cur<steps.length-1){cur++;refresh()}else{done=true;save();show("home")}});
 back.addEventListener("click",function(){if(cur>0){cur--;refresh()}});
 $$(".nav").forEach(function(n){n.addEventListener("click",function(){
-  page=n.getAttribute("data-page");
+  leaveFull();page=n.getAttribute("data-page");
   $$(".nav").forEach(function(x){x.removeAttribute("aria-current")});
   n.setAttribute("aria-current","page");renderText();
 })});
@@ -703,7 +703,8 @@ function saveCh(){try{localStorage.setItem(CKEY,JSON.stringify(CH))}catch(e){}}
 function loadCh(){try{CH=(JSON.parse(localStorage.getItem(CKEY)||"[]")||[]).filter(function(d){return !check(d)})}catch(e){CH=[]}}
 function say(k,x){mk=k;mx=x||"";renderHome()}
 function offer(txt){pendSrc=null;var d;try{d=JSON.parse(txt)}catch(e){return say("e_json")}var e=check(d);if(e)return say("e_bad",e);pend=d;mk="";renderHome();$("#hAdd").focus()}
-function stop(){clearWatch();if(hls){hls.destroy();hls=null}var v=$("#vid");v.pause();v.removeAttribute("src");v.load()}
+function leaveFull(){if(document.fullscreenElement){try{document.exitFullscreen().catch(function(){})}catch(e){}}}
+function stop(){leaveFull();clearWatch();if(hls){hls.destroy();hls=null}var v=$("#vid");v.pause();v.removeAttribute("src");v.load()}
 /* Playback watchdog: if the sound moves but the picture does not, the video output is stuck. Retry twice, then say so. */
 var watch=null,retries=0;
 function clearWatch(){if(watch){clearInterval(watch);watch=null}}
@@ -757,6 +758,7 @@ $("#hImp").addEventListener("click",openDrop);
 $("#sideToggle").addEventListener("click",function(){P.side=P.side==="rail"?"open":"rail";refresh();save();placeInd();setTimeout(placeInd,320);setTimeout(placeInd,620)});
 if(window.ResizeObserver){new ResizeObserver(function(){placeInd()}).observe(document.querySelector(".sidebar"))}
 window.addEventListener("resize",placeInd);
+document.addEventListener("fullscreenchange",function(){setTimeout(function(){placeInd();window.dispatchEvent(new Event("resize"))},80)});
 function readImport(f){
   if(!f)return;
   if(/\.turbopack$/i.test(f.name)){closeDrop();return say("e_pack")}
